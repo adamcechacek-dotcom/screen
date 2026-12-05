@@ -1,7 +1,8 @@
+import os;R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 import re,sys,runpy,types
-src=open('/home/claude/gen/prayer.py',encoding='utf-8').read()
+src=open(R+'/tools/prayer.py',encoding='utf-8').read()
 src=src.split('async def main')[0]
-ns={}
+ns={'__file__':R+'/tools/prayer.py'}
 exec(src,ns)
 css,extra,logo,C=ns['css'],ns['extra'],ns['logo'],ns['C']
 cards=''.join(f'<div class="pc2 pk{" on" if i==0 else ""}">{c}</div>' for i,c in enumerate(C))
@@ -20,4 +21,4 @@ let ver=null;async function chk(){try{const t=(await (await fetch('version.txt?'
 chk();setInterval(chk,300000);
 </script>'''
 html=f'<!doctype html><html lang="cs"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Ztišení</title><link rel=stylesheet href=fonts/fonts.css><style>{css}{extra}</style><body><div id="st"><div id="lg">{logo}</div><div class="pw"><div class="hd"><div class="a">Prostor pro vaše ztišení</div><div class="b">Zanedlouho budeme pokračovat</div></div>{cards}</div></div>{js}</body></html>'
-open('/home/claude/screen/ztiseni.html','w',encoding='utf-8').write(html)
+open(R+'/ztiseni.html','w',encoding='utf-8').write(html)

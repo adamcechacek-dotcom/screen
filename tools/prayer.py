@@ -1,6 +1,7 @@
+import os;R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 import re, asyncio, pathlib, sys
-sys.path.insert(0,'/home/claude/gen')
-h=open('/home/claude/screen/obs.html',encoding='utf-8').read()
+sys.path.insert(0,R+'/tools')
+h=open(R+'/obs.html',encoding='utf-8').read()
 css=re.search(r'<style>(.*?)</style>',h,re.S).group(1)
 logo=re.search(r'<div id="lg">(.*?)</div><div id="card">',h,re.S).group(1)
 import oznameni_video as O
@@ -28,7 +29,7 @@ async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(); pg=await b.new_page(viewport={'width':1920,'height':1080})
         for i in range(4):
-            open('/home/claude/screen/_pr.html','w',encoding='utf-8').write(page(i)); await pg.goto('http://localhost:8766/_pr.html?v=%d'%i); await pg.evaluate('document.fonts.ready'); await pg.wait_for_timeout(300)
+            open(R+'/_pr.html','w',encoding='utf-8').write(page(i)); await pg.goto('http://localhost:8766/_pr.html?v=%d'%i); await pg.evaluate('document.fonts.ready'); await pg.wait_for_timeout(300)
             await pg.screenshot(path=f'/mnt/user-data/outputs/navrhy_v5/OBS_ztiseni_{i+1}.png')
         await b.close()
 asyncio.run(main())

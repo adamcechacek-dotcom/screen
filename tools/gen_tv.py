@@ -1,11 +1,12 @@
+import os;R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 import re,json,html as H,sys,asyncio
-sys.path.insert(0,'/home/claude/gen')
+sys.path.insert(0,R+'/tools')
 import oznameni_video as O
-h=open('/home/claude/screen/obs.html',encoding='utf-8').read()
+h=open(R+'/obs.html',encoding='utf-8').read()
 logo=re.search(r'<div id="lg">(.*?)</div><div id="card">',h,re.S).group(1)
-prog=json.load(open('/home/claude/white/program.json'));akce=json.load(open('/home/claude/white/akce.json'))
-pj=json.load(open('/home/claude/screen/media/podcast.json'))
-ICP=json.load(open('/tmp/icons.json'))
+prog=json.load(open(R+'/data/program.json'));akce=json.load(open(R+'/data/akce.json'))
+pj=json.load(open(R+'/media/podcast.json'))
+ICP=json.load(open(R+'/tools/icons.json'))
 lg=lambda k,c,w=64:f'<svg viewBox="0 0 24 24" width="{w}" height="{w}" style="display:block;flex:none"><path fill="{c}" d="{ICP[k]}"/></svg>'
 plats="".join(f'<span class="plat">{lg(k,c,56)}{t}</span>' for k,c,t in [("sp","#1ED760","Spotify"),("ap","#9933CC","Apple Podcasts"),("yt","#FF0000","YouTube")])
 qa=O.qr_svg("https://play.google.com/store/apps/details?id=net.bjbol.hear","#111");qi=O.qr_svg("https://apps.apple.com/app/id6761297603","#111")
@@ -86,7 +87,7 @@ CLK='<div class="a clock" id="clk"><div class="t" id="ct">9:00</div><div class="
 poster=lambda f:f'<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center"><img src="media/{f}" style="height:566px;border-radius:24px;display:block"></div>'
 SL=[(PODC,14),(PROG,12),
  ('<div class="gc"><div class="grp"><div class="gt">Program na tento týden</div><div class="rows">'+"".join(prow(x) for x in prog[3:6])+'</div></div></div>',12),
- (AKCE,12),(poster('echo_0.jpg'),8),(poster('kontakt_0.jpg'),8),(poster('bjbcup_0.jpg'),8),(EZP,12)]
+ (AKCE,12),*[(poster(p),8) for p in json.load(open(R+'/data/posters.json'))],(EZP,12)]
 if len(prog)<=3: SL.pop(2)
 SLH="".join(f'<div class="sl" data-d="{d}">{h_}</div>' for h_,d in SL)
 CH='UCaViZXLY5VTA3xeay6YnPwA'
@@ -134,5 +135,5 @@ html,body{{width:100%;height:100%;background:#fff;overflow:hidden}}
 .sl{{position:absolute;inset:0;opacity:0;transform:translateY(100%)}}.sl.on{{opacity:1;transform:none;transition:transform .6s cubic-bezier(.16,1,.3,1),opacity .6s}}.sl.out{{opacity:0;transform:translateY(-100%);transition:transform .6s cubic-bezier(.16,1,.3,1),opacity .6s}}
 #sw{{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .9s ease;pointer-events:none}}#yt{{width:100%;height:100%;border:0}}
 </style></head><body><div id="st"><div class="a lg" style="left:90px;top:60px;width:410px">{logo}</div>{CDB}{CLK}<div class="a rb" id="bar"></div><div class="a g16">{SLH}<div id="sw"><iframe id="yt" allow="autoplay; encrypted-media"></iframe></div></div>{side}</div><script>{JS}</script></body></html>"""
-open('/home/claude/screen/index.html','w',encoding='utf-8').write(out)
+open(R+'/index.html','w',encoding='utf-8').write(out)
 print(len(out))

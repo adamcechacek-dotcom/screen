@@ -1,5 +1,6 @@
+import os;R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 import html as H, json, sys
-sys.path.insert(0,'/home/claude/gen')
+sys.path.insert(0,R+'/tools')
 import oznameni_video as O
 _,logo=O.site_assets()
 INK='#111'; BG='#96284B'
@@ -7,8 +8,8 @@ def pl(t): return f'<span class="pl">{H.escape(t)}</span>'
 def row(l,t): return f'<div class="r">{pl(l)}<span class="rt">{t}</span></div>'
 plats="".join(f'<span class="plat">{O.picon(n,c,50,i)}{t}</span>' for i,(n,c,t) in enumerate([("spotify","#1DB954","Spotify"),("apple","#B06AF0","Apple Podcasts"),("youtube","#FF3344","YouTube")]))
 qa=O.qr_svg("https://play.google.com/store/apps/details?id=net.bjbol.hear","#111"); qi=O.qr_svg("https://apps.apple.com/app/id6761297603","#111")
-pj=json.load(open('/home/claude/screen/media/podcast.json'))
-prog=json.load(open('/home/claude/white/program.json')); akce=json.load(open('/home/claude/white/akce.json'))
+pj=json.load(open(R+'/media/podcast.json'))
+prog=json.load(open(R+'/data/program.json')); akce=json.load(open(R+'/data/akce.json'))
 def progrows(rs): return "".join(f'<div class="pr"><div class="r">{pl(x["day"])}<span class="rt b">{H.escape(x["title"])}</span></div>'+(f'<div class="ps">{H.escape(" · ".join(x["lines"]))}</div>' if x["lines"] else '')+'</div>' for x in rs)
 def ic(d,sz=92): return f'<span class="ic"><svg viewBox="0 0 24 24" width="{sz*0.58:.0f}" height="{sz*0.58:.0f}" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">{d}</svg></span>'
 I=dict(
@@ -32,7 +33,7 @@ S=[
 ]
 for pg in O.paginate(prog): S.append((progrows(pg),10))
 S.append(("".join(f'<div class="r">{pl(d)}<span class="rt b">{H.escape(n)}</span></div>' for d,n in akce),9))
-S.append(('<div class="fl"><img src="media/echo_0.jpg"><img src="media/kontakt_0.jpg"><img src="media/bjbcup_0.jpg"></div>',10))
+S.append(('<div class="fl">'+''.join(f'<img src="media/{p}">' for p in json.load(open(R+'/data/posters.json')))+'</div>',10))
 slides="".join(f'<div class="sl" data-d="{round(d*1.6)}">{h}</div>' for h,d in S)
 page=f'''<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>BJB – stream</title><link rel="stylesheet" href="fonts/fonts.css"><style>
 @font-face{{font-family:MONT;font-weight:700;src:url(fonts/montserrat_700.woff2) format("woff2")}}
@@ -96,4 +97,4 @@ function tick(){{ const w=wall(), rem=Math.ceil((TARGET-w)/1000);
  if(!Q.get('freeze'))setTimeout(tick,200); }}
 document.fonts.ready.then(()=>{{if(Q.get('tv')){{document.body.classList.add('tv');const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())n.nodeValue=n.nodeValue.replace(/Hear(?! BJB)/g,'Hear BJB')}}setTimeout(fitAll,100);pl();tick()}});
 </script></body></html>'''
-open('/home/claude/screen/obs.html','w',encoding='utf-8').write(page); print(len(page),len(S))
+open(R+'/obs.html','w',encoding='utf-8').write(page); print(len(page),len(S))
