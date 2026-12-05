@@ -13,7 +13,7 @@ S=[ # (html, seconds)
  ('<div class="h2">Sledujte nás<br>každou neděli</div><div class="p">Bohoslužbu vysíláme živě od 9:30 na&nbsp;YouTube a&nbsp;Facebooku.</div><div class="p">Záznamy najdete na kanálu <b>@BaptisteOlomoucCZ</b>.</div>',9),
  (f'<div class="pc"><img id="pcov" src="media/podcast_cover.jpg"><div><div class="h2">Poslouchejte<br>i&nbsp;cestou</div><div class="p">Kázání si můžete kdykoli pustit jako podcast:</div><div class="plats">{plats}</div><div class="p"><b>baptisteolomouc.cz/kazani</b></div></div></div>',10),
  ('<div class="h2">Rádi vás uvidíme<br>i&nbsp;naživo</div>'+row('Kdy','Každou neděli v&nbsp;9:30')+row('Kde','Lípa, tř. Svornosti 111/2a, Olomouc')+row('Doprava','Tram 2 a 7 – Nádraží město · bus 16 – Svornosti'),10),
- ('<div class="h2">Bohoslužbu tlumočíme<br>do angličtiny</div><div class="p"><b>Live English interpretation every Sunday</b></div><div class="p">Na místě si půjčte sluchátka, nebo poslouchejte na svém telefonu v&nbsp;aplikaci Hear či na&nbsp;<b>hear.bjbol.net</b>.</div>',10),
+ ('<div class="h2">Live English interpretation<br>every Sunday</div><div class="p">Borrow a headset at the venue, or listen on your phone in the Hear app or at&nbsp;<b>hear.bjbol.net</b>.</div><div class="p cz">Bohoslužbu tlumočíme do angličtiny. Na místě si půjčte sluchátka, nebo poslouchejte v&nbsp;aplikaci Hear či na&nbsp;hear.bjbol.net.</div>',10),
  ('<div class="h2">Místo pro všechny<br>generace</div><div class="p">Během kázání máme program pro mladší i&nbsp;starší děti.</div><div class="p">Po bohoslužbě vás zveme na drobné občerstvení.</div>',9),
 ]
 for pg in O.paginate(prog): S.append((progrows(pg),10))
@@ -32,7 +32,7 @@ page=f'''<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>BJB �
 .sl.out{{visibility:visible;animation:fade .6s ease both}}
 @keyframes rise{{from{{opacity:0;transform:translateY(46px)}}to{{opacity:1;transform:none}}}}@keyframes fade{{to{{opacity:0;transform:translateY(-22px)}}}}
 .k{{font-size:40px;font-weight:600;margin-bottom:26px}}.h1{{font-size:128px;font-weight:800;letter-spacing:-3px;line-height:1.04}}
-.h2{{font-size:78px;font-weight:800;letter-spacing:-2px;line-height:1.06;margin-bottom:26px}}.p{{font-size:44px;font-weight:500;line-height:1.25;margin-top:14px;max-width:1300px}}.p b{{font-weight:800}}
+.h2{{font-size:78px;font-weight:800;letter-spacing:-2px;line-height:1.06;margin-bottom:26px}}.p{{font-size:44px;font-weight:500;line-height:1.25;margin-top:14px;max-width:1300px}}.p b{{font-weight:800}}.p.cz{{font-size:34px;margin-top:30px;opacity:.6;max-width:1200px}}
 .r{{display:flex;align-items:center;gap:26px;margin:14px 0;justify-content:center}}.pl{{background:{INK};color:#fff;border-radius:999px;font-size:36px;font-weight:800;padding:6px 26px 8px;white-space:nowrap}}
 .rt{{font-size:48px;font-weight:600}}.rt.b{{font-size:68px;font-weight:800;letter-spacing:-1.5px}}.pr{{margin:10px 0}}.ps{{font-size:38px;font-weight:500;margin-top:2px}}
 .pc{{display:flex;align-items:center;gap:56px;text-align:left}}.pc img{{width:300px;height:300px;border-radius:30px}}.pc .h2{{font-size:70px}}
