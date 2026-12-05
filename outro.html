@@ -36,6 +36,7 @@ const TARGET=Date.parse('2026-12-06T09:30:00Z');
 const off=Q.get('now')?Date.parse(Q.get('now')+'Z')-(Date.parse(fmt.format(Date.now()).replace(' ','T')+'Z')):0;
 const wall=()=>Date.parse(fmt.format(Date.now()).replace(' ','T')+'Z')+off;
 // slides
+if(!Q.get('slide')){const W=new Date(wall());if(!(W.getUTCDay()===0&&W.getUTCHours()>=10))document.querySelector('.sl').remove()}
 const SL=[...document.querySelectorAll('.sl')], D=SL.map(s=>+s.dataset.d), LOOP=D.reduce((a,b)=>a+b,0);
 const dots=document.getElementById('dots'); SL.forEach(()=>dots.appendChild(document.createElement('i')));
 

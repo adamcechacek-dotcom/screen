@@ -62,7 +62,7 @@ page=f'''<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>BJB �
 .pctrl{{display:flex;align-items:center;gap:26px;margin-top:26px}}.play{{width:84px;height:84px;border-radius:50%;background:{INK};display:flex;align-items:center;justify-content:center;flex:none}}.tw{{flex:1;padding-top:26px}}.track{{position:relative;height:9px;border-radius:5px;background:#d9d9d5}}.fill{{position:absolute;left:0;top:0;height:100%;background:{INK};border-radius:5px;width:30%}}.knob{{position:absolute;top:50%;left:30%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:{INK}}}.tl{{display:flex;justify-content:space-between;margin-top:10px;font-size:32px;font-weight:600;font-variant-numeric:tabular-nums}}
 .pcr .plats{{margin:26px 0 0;font-size:40px;gap:34px}}
 .tr{{display:flex;align-items:center;gap:60px;text-align:left}}.trl{{flex:none}}.trl .h2{{white-space:nowrap}}.trl .il{{font-size:46px}}.trl .p.cz{{max-width:960px}}.trl .h2{{margin-bottom:26px}}.trl .ils{{align-items:flex-start}}.qrs{{display:flex;gap:34px}}.qb{{display:flex;flex-direction:column;align-items:center;gap:12px;font-size:34px;font-weight:700}}.qq{{width:200px;height:200px;border-radius:22px;overflow:hidden;background:#fff;padding:0}}.qq svg{{width:100%;height:100%;display:block}}
-</style></head><body><div id="st"><div id="lg">{logo}</div><div id="card">{slides}</div><div id="dots"></div>
+body.tv .trl .il{{font-size:38px}}body.tv .trl .p.cz{{font-size:28px;max-width:860px}}body.tv .trl .h2{{font-size:62px}}body.tv .qrs{{gap:26px}}body.tv .qq{{width:180px;height:180px}}</style></head><body><div id="st"><div id="lg">{logo}</div><div id="card">{slides}</div><div id="dots"></div>
 <div id="bar"><div id="bl"></div><div id="bn"></div></div></div>
 <script>
 const Q=new URLSearchParams(location.search), st=document.getElementById('st');
@@ -94,6 +94,6 @@ function tick(){{ const w=wall(), rem=Math.ceil((TARGET-w)/1000);
  if(rem<=0){{ if(!soon){{soon=true;bl.textContent='Brzy začínáme';bn.innerHTML='<div class="dt"><i></i><i></i><i></i></div>';built='';tiles=[]}} }}
  else {{ soon=false; if(bl.textContent!=='Začínáme v 9:30')bl.textContent='Začínáme v 9:30'; setNum(f(rem)); }}
  if(!Q.get('freeze'))setTimeout(tick,200); }}
-document.fonts.ready.then(()=>{{setTimeout(fitAll,100);pl();tick()}});
+document.fonts.ready.then(()=>{{if(Q.get('tv')){{document.body.classList.add('tv');const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())n.nodeValue=n.nodeValue.replace(/Hear(?! BJB)/g,'Hear BJB')}}setTimeout(fitAll,100);pl();tick()}});
 </script></body></html>'''
 open('/home/claude/screen/obs.html','w',encoding='utf-8').write(page); print(len(page),len(S))
