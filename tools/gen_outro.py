@@ -23,11 +23,7 @@ I=dict(
  cup='<path d="M5 9h11v5a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5z"/><path d="M16 10h2a2.5 2.5 0 0 1 0 5h-2M8 3v3M12 3v3"/>')
 def il(k,t): return f'<div class="il">{ic(I[k])}<span>{t}</span></div>'
 qe=O.qr_svg(O.EZPRAVODAJ,"#111")
-S=[
- ('<div class="h1">Přejeme vám<br>požehnanou neděli</div>',9),
- ('<div class="h2">Program na příští týden</div>',0),
-]
-S=[S[0]]
+S=[]
 for pg in O.paginate(prog): S.append((progrows(pg),10))
 S.append(("".join(f'<div class="r">{pl(d)}<span class="rt b">{H.escape(n)}</span></div>' for d,n in akce),9))
 S.append(('<div class="fl"><img src="media/echo_0.jpg"><img src="media/kontakt_0.jpg"><img src="media/bjbcup_0.jpg"></div>',10))
@@ -62,8 +58,8 @@ page=f'''<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>BJB �
 .pctrl{{display:flex;align-items:center;gap:26px;margin-top:26px}}.play{{width:84px;height:84px;border-radius:50%;background:{INK};display:flex;align-items:center;justify-content:center;flex:none}}.tw{{flex:1;padding-top:26px}}.track{{position:relative;height:9px;border-radius:5px;background:#d9d9d5}}.fill{{position:absolute;left:0;top:0;height:100%;background:{INK};border-radius:5px;width:30%}}.knob{{position:absolute;top:50%;left:30%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:{INK}}}.tl{{display:flex;justify-content:space-between;margin-top:10px;font-size:32px;font-weight:600;font-variant-numeric:tabular-nums}}
 .pcr .plats{{margin:26px 0 0;font-size:40px;gap:34px}}
 .tr{{display:flex;align-items:center;gap:60px;text-align:left}}.trl{{flex:none}}.trl .h2{{white-space:nowrap}}.trl .il{{font-size:46px}}.trl .p.cz{{max-width:960px}}.trl .h2{{margin-bottom:26px}}.trl .ils{{align-items:flex-start}}.qrs{{display:flex;gap:34px}}.qb{{display:flex;flex-direction:column;align-items:center;gap:12px;font-size:34px;font-weight:700}}.qq{{width:200px;height:200px;border-radius:22px;overflow:hidden;background:#fff;padding:0}}.qq svg{{width:100%;height:100%;display:block}}
-#bar{{display:none!important}}#card{{top:262px!important;height:768px!important}}</style></head><body><div id="st"><div id="lg">{logo}</div><div id="card">{slides}</div><div id="dots"></div>
-<div id="bar"><div id="bl"></div><div id="bn"></div></div></div>
+#bl{{width:100%;text-align:center;font-size:56px;font-weight:700;letter-spacing:-1px}}</style></head><body><div id="st"><div id="lg">{logo}</div><div id="card">{slides}</div><div id="dots"></div>
+<div id="bar"><div id="bl">Přejeme vám požehnanou neděli</div><div id="bn"></div></div></div>
 <script>
 const Q=new URLSearchParams(location.search), st=document.getElementById('st');
 function fit(){{const s=Math.min(innerWidth/1920,innerHeight/1080);st.style.transform=`translate(${{(innerWidth-1920*s)/2}}px,${{(innerHeight-1080*s)/2}}px) scale(${{s}})`}}addEventListener('resize',fit);fit();
@@ -72,11 +68,10 @@ const TARGET=Date.parse('2026-12-06T09:30:00Z');
 const off=Q.get('now')?Date.parse(Q.get('now')+'Z')-(Date.parse(fmt.format(Date.now()).replace(' ','T')+'Z')):0;
 const wall=()=>Date.parse(fmt.format(Date.now()).replace(' ','T')+'Z')+off;
 // slides
-if(!Q.get('slide')){{const W=new Date(wall());if(!(W.getUTCDay()===0&&W.getUTCHours()>=10))document.querySelector('.sl').remove()}}
 const SL=[...document.querySelectorAll('.sl')], D=SL.map(s=>+s.dataset.d), LOOP=D.reduce((a,b)=>a+b,0);
 const dots=document.getElementById('dots'); SL.forEach(()=>dots.appendChild(document.createElement('i')));
 
-function fitAll(){{SL.forEach(s=>{{s.style.transform='none';const r=[...s.children].map(e=>e.getBoundingClientRect()).filter(b=>b.height>0);if(!r.length)return;const hh=Math.max(...r.map(b=>b.bottom))-Math.min(...r.map(b=>b.top));const k=st.getBoundingClientRect().width/1920;const av=768-2*56;const h0=hh/k;if(h0>av){{s.style.transformOrigin='50% 50%';s.style.transform='scale('+(av/h0).toFixed(4)+')'}}}})}}
+function fitAll(){{SL.forEach(s=>{{s.style.transform='none';const r=[...s.children].map(e=>e.getBoundingClientRect()).filter(b=>b.height>0);if(!r.length)return;const hh=Math.max(...r.map(b=>b.bottom))-Math.min(...r.map(b=>b.top));const k=st.getBoundingClientRect().width/1920;const av=636-2*56;const h0=hh/k;if(h0>av){{s.style.transformOrigin='50% 50%';s.style.transform='scale('+(av/h0).toFixed(4)+')'}}}})}}
 const EPS={pj["dur"]};let shown=Date.now();const pfill=document.getElementById('pfill'),pknob=document.getElementById('pknob'),pel=document.getElementById('pel');
 function pl(){{const el=EPS*0.3+(Date.now()-shown)/1000, f=Math.min(1,el/EPS);if(pfill){{pfill.style.width=(f*100)+'%';pknob.style.left=(f*100)+'%';const z=Math.floor(el);pel.textContent=Math.floor(z/60)+':'+String(z%60).padStart(2,'0')}}requestAnimationFrame(pl)}}
 let cur=-1;
