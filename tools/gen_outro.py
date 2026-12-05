@@ -24,7 +24,7 @@ I=dict(
 def il(k,t): return f'<div class="il">{ic(I[k])}<span>{t}</span></div>'
 qe=O.qr_svg(O.EZPRAVODAJ,"#111")
 S=[
- ('<div class="h1">Přejeme vám<br>požehnanou neděli</div><div class="k">Děkujeme, že jste s námi · Baptisté Olomouc</div>',9),
+ ('<div class="h1">Přejeme vám<br>požehnanou neděli</div>',9),
  ('<div class="h2">Program na příští týden</div>',0),
 ]
 S=[S[0]]
