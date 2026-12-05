@@ -21,6 +21,7 @@ S.append(("".join(f'<div class="r">{pl(d)}<span class="rt b">{H.escape(n)}</span
 S.append(('<div class="fl"><img src="media/echo_0.jpg"><img src="media/kontakt_0.jpg"><img src="media/bjbcup_0.jpg"></div>',10))
 slides="".join(f'<div class="sl" data-d="{d}">{h}</div>' for h,d in S)
 page=f'''<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>BJB â€“ stream</title><link rel="stylesheet" href="fonts/fonts.css"><style>
+@font-face{{font-family:MONT;font-weight:700;src:url(fonts/montserrat_700.woff2) format("woff2")}}
 *{{box-sizing:border-box;margin:0;padding:0}}html,body{{background:#fff;overflow:hidden}}
 #st{{position:absolute;width:1920px;height:1080px;background:#fff;color:{INK};font-family:DMS,sans-serif;transform-origin:0 0;-webkit-font-smoothing:antialiased}}
 #lg{{position:absolute;left:700px;top:50px;width:520px;height:192px}}#lg svg{{width:100%;height:100%;display:block}}
@@ -39,9 +40,9 @@ page=f'''<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>BJB â
 .fl{{display:flex;gap:28px;align-items:center;justify-content:center;height:100%}}.fl img{{height:520px;width:auto;border-radius:20px;display:block}}
 #dots{{position:absolute;left:160px;top:892px;width:1600px;display:flex;justify-content:center;gap:12px}}#dots i{{width:12px;height:12px;border-radius:50%;background:{INK};opacity:.18;transition:opacity .4s}}#dots i.on{{opacity:.9}}
 #bar{{position:absolute;left:160px;top:930px;width:1600px;height:112px;border-radius:44px;background:{BG};color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 70px}}
-#bl{{font-size:50px;font-weight:500;opacity:.88}}#bn{{display:flex;align-items:center;height:96px}}
-.t{{position:relative;display:inline-block;width:52px;height:96px;overflow:hidden;font-size:88px;font-weight:700;line-height:96px;text-align:center}}.t span{{position:absolute;left:0;right:0;top:0}}
-.c{{font-size:80px;font-weight:700;line-height:84px;margin:0 3px;padding-bottom:8px}}
+#bl{{font-size:50px;font-weight:500;opacity:.88}}#bn{{display:flex;align-items:center;height:112px}}
+.t{{position:relative;display:inline-block;width:54px;height:112px;overflow:hidden;font-family:MONT,DMS,sans-serif;font-size:84px;font-weight:700;line-height:112px;text-align:center}}.t span{{position:absolute;left:0;right:0;top:0;line-height:112px}}
+.c{{font-family:MONT,DMS,sans-serif;font-size:76px;font-weight:700;line-height:100px;margin:0 2px;padding-bottom:6px}}
 .dt{{display:flex;gap:16px}}.dt i{{width:18px;height:18px;border-radius:50%;background:#fff;animation:pu 1.2s infinite}}.dt i:nth-child(2){{animation-delay:.2s}}.dt i:nth-child(3){{animation-delay:.4s}}@keyframes pu{{0%,100%{{opacity:.25}}50%{{opacity:1}}}}
 </style></head><body><div id="st"><div id="lg">{logo}</div><div id="card">{slides}</div><div id="dots"></div>
 <div id="bar"><div id="bl"></div><div id="bn"></div></div></div>
