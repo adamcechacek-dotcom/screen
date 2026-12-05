@@ -5,7 +5,9 @@ _,logo=O.site_assets()
 INK='#111'; BG='#96284B'
 def pl(t): return f'<span class="pl">{H.escape(t)}</span>'
 def row(l,t): return f'<div class="r">{pl(l)}<span class="rt">{t}</span></div>'
-plats="".join(f'<span class="plat">{O.picon(n,INK,46,i)}{t}</span>' for i,(n,t) in enumerate([("spotify","Spotify"),("apple","Apple Podcasts"),("youtube","YouTube")]))
+plats="".join(f'<span class="plat">{O.picon(n,c,50,i)}{t}</span>' for i,(n,c,t) in enumerate([("spotify","#1DB954","Spotify"),("apple","#B06AF0","Apple Podcasts"),("youtube","#FF3344","YouTube")]))
+qa=O.qr_svg("https://play.google.com/store/apps/details?id=net.bjbol.hear","#111"); qi=O.qr_svg("https://apps.apple.com/app/id6761297603","#111")
+pj=json.load(open('/home/claude/screen/media/podcast.json'))
 prog=json.load(open('/home/claude/white/program.json')); akce=json.load(open('/home/claude/white/akce.json'))
 def progrows(rs): return "".join(f'<div class="pr"><div class="r">{pl(x["day"])}<span class="rt b">{H.escape(x["title"])}</span></div>'+(f'<div class="ps">{H.escape(" · ".join(x["lines"]))}</div>' if x["lines"] else '')+'</div>' for x in rs)
 def ic(d,sz=92): return f'<span class="ic"><svg viewBox="0 0 24 24" width="{sz*0.58:.0f}" height="{sz*0.58:.0f}" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">{d}</svg></span>'
@@ -21,11 +23,11 @@ I=dict(
  cup='<path d="M5 9h11v5a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5z"/><path d="M16 10h2a2.5 2.5 0 0 1 0 5h-2M8 3v3M12 3v3"/>')
 def il(k,t): return f'<div class="il">{ic(I[k])}<span>{t}</span></div>'
 S=[
- ('<div class="k">Baptisté Olomouc · církev pro všechny generace</div><div class="h1">Vítejte<br>na bohoslužbě</div>',9),
+ ('<div class="h1">Vítejte<br>na bohoslužbě</div><div class="k">Baptisté Olomouc · církev pro všechny generace</div>',9),
  ('<div class="h2">Sledujte nás každou neděli</div><div class="ils">'+il('live','Bohoslužbu vysíláme živě od 9:30 na&nbsp;YouTube a&nbsp;Facebooku.')+il('play','Záznamy najdete na kanálu <b>@BaptisteOlomoucCZ</b>.')+'</div>',9),
- (f'<div class="pc"><img id="pcov" src="media/podcast_cover.jpg"><div><div class="h2">Poslouchejte i&nbsp;cestou</div><div class="p">Kázání si můžete kdykoli pustit jako podcast:</div><div class="plats">{plats}</div><div class="p"><b>baptisteolomouc.cz/kazani</b></div></div></div>',10),
- ('<div class="h2">Rádi vás uvidíme i&nbsp;naživo</div><div class="ils">'+il('cal','Každou neděli v&nbsp;<b>9:30</b>')+il('pin','Lípa, tř. Svornosti 111/2a, Olomouc')+il('bus','Tram 2 a 7 – Nádraží město · bus 16 – Svornosti')+'</div>',10),
- ('<div class="h2 sm">Live English interpretation<br>every Sunday</div><div class="ils">'+il('head','Borrow a headset at the venue')+il('phone','or listen on your phone: Hear app or <b>hear.bjbol.net</b>')+'</div><div class="p cz">Bohoslužbu tlumočíme do angličtiny. Na místě si půjčte sluchátka, nebo poslouchejte v&nbsp;aplikaci Hear či na&nbsp;hear.bjbol.net.</div>',10),
+ (f'<div class="pc"><img id="pcov" src="media/podcast_cover.jpg"><div class="pcr"><div class="h2 pt">Poslouchejte i&nbsp;cestou</div><div class="et">{H.escape(pj["title"])}</div><div class="ew">{H.escape(pj["who"])}</div><div class="pctrl"><div class="play"><svg viewBox="0 0 24 24" width="40" height="40"><path fill="#fff" d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z"/></svg></div><div class="tw"><div class="track"><div class="fill" id="pfill"></div><div class="knob" id="pknob"></div></div><div class="tl"><span id="pel">0:00</span><span>{pj["dur"]//60}:{pj["dur"]%60:02d}</span></div></div></div><div class="plats">{plats}</div></div></div>',16),
+ ('<div class="h2">Rádi vás uvidíme i&nbsp;naživo</div><div class="ils">'+il('cal','Každou neděli v&nbsp;<b>9:30</b>')+il('pin','Lípa, tř. Svornosti 111/2a, Olomouc')+il('bus','Tramvaj 2 a 7 – Nádraží město · bus 16 – Svornosti')+'</div>',10),
+ ('<div class="tr"><div class="trl"><div class="h2 sm">Live English interpretation<br>every Sunday</div><div class="ils">'+il('head','Borrow a headset at the venue')+il('phone','or use the free <b>Hear</b> app on your phone')+'</div><div class="p cz">Bohoslužbu tlumočíme do angličtiny. Na místě si půjčte sluchátka, nebo poslouchejte v&nbsp;aplikaci Hear.</div></div><div class="qrs"><div class="qb"><div class="qq">'+qa+'</div><span>Android</span></div><div class="qb"><div class="qq">'+qi+'</div><span>iPhone</span></div></div></div>',16),
  ('<div class="h2">Místo pro všechny generace</div><div class="ils">'+il('kids','Během kázání máme program pro mladší i&nbsp;starší děti.')+il('cup','Po bohoslužbě vás zveme na drobné občerstvení.')+'</div>',9),
 ]
 for pg in O.paginate(prog): S.append((progrows(pg),10))
@@ -37,14 +39,14 @@ page=f'''<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>BJB �
 *{{box-sizing:border-box;margin:0;padding:0}}html,body{{background:#fff;overflow:hidden}}
 #st{{position:absolute;width:1920px;height:1080px;background:#fff;color:{INK};font-family:DMS,sans-serif;transform-origin:0 0;-webkit-font-smoothing:antialiased}}
 #lg{{position:absolute;left:740px;top:48px;width:440px;height:163px}}#lg svg{{width:100%;height:100%;display:block}}
-#card{{position:absolute;left:160px;top:394px;width:1600px;height:636px;border-radius:44px;background:#f5f5f3;overflow:hidden}}
+#card{{position:absolute;left:160px;top:394px;width:1600px;height:636px;border-radius:44px;background:#ebebe8;overflow:hidden}}
 .sl{{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 60px;opacity:0;visibility:hidden}}
 .sl.on{{visibility:visible;opacity:1}} .sl.on>*,.sl.on .r,.sl.on .pr{{animation:rise .9s cubic-bezier(.16,1,.3,1) both}}
 .sl.on>*:nth-child(2){{animation-delay:.12s}}.sl.on>*:nth-child(3){{animation-delay:.24s}}.sl.on>*:nth-child(4){{animation-delay:.36s}}
 .sl.out{{visibility:visible;animation:fade .6s ease both}}
 @keyframes rise{{from{{opacity:0;transform:translateY(46px)}}to{{opacity:1;transform:none}}}}@keyframes fade{{to{{opacity:0;transform:translateY(-22px)}}}}
 .k{{font-size:46px;margin-bottom:34px;font-weight:600}}.k0{{;font-weight:600;margin-bottom:26px}}.h1{{font-size:156px;font-weight:800;letter-spacing:-3px;line-height:1.04}}
-.h2{{font-size:104px;font-weight:800;letter-spacing:-2px;line-height:1.08;margin-bottom:40px}}.ils{{display:flex;flex-direction:column;gap:26px;align-items:flex-start;text-align:left}}.il{{display:flex;align-items:center;gap:30px;font-size:51px;font-weight:500;line-height:1.2}}.il b{{font-weight:800}}.ic{{width:92px;height:92px;border-radius:50%;background:{INK};display:flex;align-items:center;justify-content:center;flex:none}}.p{{font-size:50px;font-weight:500;line-height:1.25;margin-top:14px;max-width:1300px}}.p b{{font-weight:800}}.h2.sm{{font-size:92px;margin-bottom:28px}}.p.cz{{font-size:34px;margin-top:26px;opacity:.6;max-width:1200px}}
+.h2{{font-size:104px;font-weight:800;letter-spacing:-2px;line-height:1.08;margin-bottom:40px}}.ils{{display:flex;flex-direction:column;gap:26px;align-items:flex-start;text-align:left}}.il{{display:flex;align-items:center;gap:30px;font-size:51px;font-weight:500;line-height:1.2}}.il b{{font-weight:800}}.ic{{width:92px;height:92px;border-radius:50%;background:{INK};display:flex;align-items:center;justify-content:center;flex:none}}.p{{font-size:50px;font-weight:500;line-height:1.25;margin-top:14px;max-width:1300px}}.p b{{font-weight:800}}.h2.sm{{font-size:76px;margin-bottom:26px}}.p.cz{{font-size:34px;margin-top:26px;opacity:.6;max-width:1200px}}
 .r{{display:flex;align-items:center;gap:26px;margin:14px 0;justify-content:center}}.pl{{background:{INK};color:#fff;border-radius:999px;font-size:42px;font-weight:800;padding:6px 26px 8px;white-space:nowrap}}
 .rt{{font-size:52px;font-weight:600}}.rt.b{{font-size:80px;font-weight:800;letter-spacing:-1.5px}}.pr{{margin:14px 0}}.ps{{font-size:44px;font-weight:500;margin-top:2px}}
 .pc{{display:flex;align-items:center;gap:56px;text-align:left}}.pc img{{width:360px;height:360px;border-radius:30px}}.pc .h2{{font-size:88px}}.pc .p{{font-size:44px;max-width:1100px}}
@@ -56,6 +58,10 @@ page=f'''<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>BJB �
 .t{{position:relative;display:inline-block;width:54px;height:112px;overflow:hidden;font-family:MONT,DMS,sans-serif;font-size:84px;font-weight:700;line-height:112px;text-align:center}}.t span{{position:absolute;left:0;right:0;top:0;line-height:112px}}
 .c{{font-family:MONT,DMS,sans-serif;font-size:76px;font-weight:700;line-height:100px;margin:0 2px;padding-bottom:6px}}
 .dt{{display:flex;gap:16px}}.dt i{{width:18px;height:18px;border-radius:50%;background:#fff;animation:pu 1.2s infinite}}.dt i:nth-child(2){{animation-delay:.2s}}.dt i:nth-child(3){{animation-delay:.4s}}@keyframes pu{{0%,100%{{opacity:.25}}50%{{opacity:1}}}}
+.h1+.k{{margin:34px 0 0}}.pc{{gap:60px}}.pcr{{text-align:left;max-width:1000px}}.pcr .pt{{font-size:64px;margin-bottom:14px}}.et{{font-size:52px;font-weight:800;letter-spacing:-1px;line-height:1.1}}.ew{{font-size:34px;font-weight:500;margin-top:6px;opacity:.75}}
+.pctrl{{display:flex;align-items:center;gap:26px;margin-top:26px}}.play{{width:84px;height:84px;border-radius:50%;background:{INK};display:flex;align-items:center;justify-content:center;flex:none}}.tw{{flex:1;padding-top:26px}}.track{{position:relative;height:9px;border-radius:5px;background:#d9d9d5}}.fill{{position:absolute;left:0;top:0;height:100%;background:{INK};border-radius:5px;width:30%}}.knob{{position:absolute;top:50%;left:30%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:{INK}}}.tl{{display:flex;justify-content:space-between;margin-top:10px;font-size:32px;font-weight:600;font-variant-numeric:tabular-nums}}
+.pcr .plats{{margin:26px 0 0;font-size:40px;gap:34px}}
+.tr{{display:flex;align-items:center;gap:60px;text-align:left}}.trl{{flex:none}}.trl .h2{{white-space:nowrap}}.trl .il{{font-size:46px}}.trl .p.cz{{max-width:960px}}.trl .h2{{margin-bottom:26px}}.trl .ils{{align-items:flex-start}}.qrs{{display:flex;gap:34px}}.qb{{display:flex;flex-direction:column;align-items:center;gap:12px;font-size:34px;font-weight:700}}.qq{{width:200px;height:200px;border-radius:22px;overflow:hidden;background:#fff;padding:0}}.qq svg{{width:100%;height:100%;display:block}}
 </style></head><body><div id="st"><div id="lg">{logo}</div><div id="card">{slides}</div><div id="dots"></div>
 <div id="bar"><div id="bl"></div><div id="bn"></div></div></div>
 <script>
@@ -68,10 +74,14 @@ const wall=()=>Date.parse(fmt.format(Date.now()).replace(' ','T')+'Z')+off;
 // slides
 const SL=[...document.querySelectorAll('.sl')], D=SL.map(s=>+s.dataset.d), LOOP=D.reduce((a,b)=>a+b,0);
 const dots=document.getElementById('dots'); SL.forEach(()=>dots.appendChild(document.createElement('i')));
+
+function fitAll(){{SL.forEach(s=>{{s.style.transform='none';const r=[...s.children].map(e=>e.getBoundingClientRect()).filter(b=>b.height>0);if(!r.length)return;const hh=Math.max(...r.map(b=>b.bottom))-Math.min(...r.map(b=>b.top));const k=st.getBoundingClientRect().width/1920;const av=636-2*56;const h0=hh/k;if(h0>av){{s.style.transformOrigin='50% 50%';s.style.transform='scale('+(av/h0).toFixed(4)+')'}}}})}}
+const EPS={pj["dur"]};let shown=Date.now();const pfill=document.getElementById('pfill'),pknob=document.getElementById('pknob'),pel=document.getElementById('pel');
+function pl(){{const el=EPS*0.3+(Date.now()-shown)/1000, f=Math.min(1,el/EPS);if(pfill){{pfill.style.width=(f*100)+'%';pknob.style.left=(f*100)+'%';const z=Math.floor(el);pel.textContent=Math.floor(z/60)+':'+String(z%60).padStart(2,'0')}}requestAnimationFrame(pl)}}
 let cur=-1;
 function which(t){{let a=((t%LOOP)+LOOP)%LOOP;for(let i=0;i<D.length;i++){{if(a<D[i])return i;a-=D[i]}}return 0}}
 function show(i){{ if(i===cur)return; SL.forEach((s,k)=>{{ if(k===cur){{s.classList.remove('on');s.classList.add('out');setTimeout(()=>s.classList.remove('out'),650)}} else if(k!==i) s.classList.remove('on'); }});
- const s=SL[i]; s.classList.remove('out'); void s.offsetWidth; s.classList.add('on'); cur=i; [...dots.children].forEach((d,k)=>d.classList.toggle('on',k===i));}}
+ const s=SL[i]; s.classList.remove('out'); void s.offsetWidth; s.classList.add('on'); cur=i; if(i===2)shown=Date.now(); [...dots.children].forEach((d,k)=>d.classList.toggle('on',k===i));}}
 // countdown
 const bl=document.getElementById('bl'), bn=document.getElementById('bn'); let built='', tiles=[], prev='';
 const p2=n=>String(n).padStart(2,'0'), f=S=>{{const h=Math.floor(S/3600),m=Math.floor(S%3600/60),s=S%60;return h>0?`${{h}}:${{p2(m)}}:${{p2(s)}}`:`${{m}}:${{p2(s)}}`}};
@@ -84,6 +94,6 @@ function tick(){{ const w=wall(), rem=Math.ceil((TARGET-w)/1000);
  if(rem<=0){{ if(!soon){{soon=true;bl.textContent='Brzy začínáme';bn.innerHTML='<div class="dt"><i></i><i></i><i></i></div>';built='';tiles=[]}} }}
  else {{ soon=false; if(bl.textContent!=='Začínáme v 9:30')bl.textContent='Začínáme v 9:30'; setNum(f(rem)); }}
  if(!Q.get('freeze'))setTimeout(tick,200); }}
-document.fonts.ready.then(tick);
+document.fonts.ready.then(()=>{{setTimeout(fitAll,100);pl();tick()}});
 </script></body></html>'''
 open('/home/claude/screen/obs.html','w',encoding='utf-8').write(page); print(len(page),len(S))
