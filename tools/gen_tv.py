@@ -95,7 +95,8 @@ JS=r"""
 const CH='%s',Q=new URLSearchParams(location.search);
 const fmt=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Prague',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
 const P=s=>Date.parse(s.replace(' ','T')+'Z');
-const off=Q.get('now')?Date.parse(Q.get('now')+'Z')-P(fmt.format(Date.now())):0;
+const D=Q.get('demo');let off=Q.get('now')?Date.parse(Q.get('now')+'Z')-P(fmt.format(Date.now())):0;
+if(D){off=Date.parse('2026-12-06T09:25:00Z')-P(fmt.format(Date.now()).slice(0,10)+' '+D+':00')}
 const wall=()=>new Date(P(fmt.format(Date.now()))+off);
 const DN=['Neděle','Pondělí','Úterý','Středa','Čtvrtek','Pátek','Sobota'];
 const VB='Vítejte na bohoslužbě<span class="en">·&nbsp; Welcome to the service</span>',PB='Přejeme vám požehnanou neděli<span class="en">·&nbsp; We wish you a blessed Sunday</span>';
