@@ -54,7 +54,7 @@ page=f'''<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>BJB â
 .plats{{display:flex;gap:40px;margin:24px 0 10px;font-size:46px;font-weight:700}}.plat{{display:flex;align-items:center;gap:12px}}
 .fl{{display:flex;gap:28px;align-items:center;justify-content:center;height:100%}}.fl img{{height:580px;width:auto;border-radius:20px;display:block}}
 #dots{{display:none!important;position:absolute;left:160px;top:892px;width:1600px;display:flex;justify-content:center;gap:12px}}#dots i{{width:12px;height:12px;border-radius:50%;background:{INK};opacity:.18;transition:opacity .4s}}#dots i.on{{opacity:.9}}
-#bar{{position:absolute;left:160px;top:244px;width:1600px;height:112px;border-radius:44px;background:{BG};color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 70px}}
+#bar{{position:absolute;left:160px;top:244px;width:1600px;height:112px;border-radius:44px;background:{BG};color:#fff;display:flex;align-items:center;justify-content:center;padding:0 70px}}#bl{{margin-right:44px}}#bn::before{{content:'';width:3px;height:68px;background:#ffffff55;margin-right:44px;flex:none}}
 #bl{{font-size:50px;font-weight:500;opacity:.88}}#bn{{display:flex;align-items:center;height:112px}}
 .t{{position:relative;display:inline-block;width:54px;height:112px;overflow:hidden;font-family:MONT,DMS,sans-serif;font-size:84px;font-weight:700;line-height:112px;text-align:center}}.t span{{position:absolute;left:0;right:0;top:0;line-height:112px}}
 .c{{font-family:MONT,DMS,sans-serif;font-size:76px;font-weight:700;line-height:100px;margin:0 2px;padding-bottom:6px}}
