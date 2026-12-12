@@ -299,7 +299,7 @@ def build(sunday, rows, akce, ending, webshot):
     scenes.append(("ezp", "ezpravodaj", f'''
       {E(f'<div class="qtile">{qr_svg(EZPRAVODAJ)}</div>', 0, "pop")}
       {E("eZpravodaj BJB", 1, "rise", "ezh")}
-      {E("Naskenujte a&nbsp;přihlaste se k&nbsp;odběru zpravodaje", 2, "up", "lead")}''', 8))
+      {E("Zprávy z&nbsp;celé BJB e-mailem", 2, "up", "lead")}''', 8))
     durs = [s[3] for s in scenes]
     css = f'''{fontcss}
 *{{box-sizing:border-box;margin:0;padding:0}}
