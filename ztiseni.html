@@ -46,6 +46,12 @@ function pragueSec(){const p=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/P
 let cur=-1;
 function tick(){let i=q.has('slide')?(+q.get('slide')-1):Math.floor(pragueSec()/D)%K.length;if(i!==cur){const o=K[cur];K.forEach(k=>k.classList.remove('on'));if(o){o.classList.add('out');setTimeout(()=>o.classList.remove('out'),700)}K[i].classList.remove('out');K[i].classList.add('on');cur=i}}
 tick();if(!q.has('freeze'))setInterval(tick,500);
-let ver=null;async function chk(){try{const t=(await (await fetch('version.txt?'+Date.now())).text()).trim();if(ver&&t!==ver)location.reload();ver=t}catch(e){}}
-chk();setInterval(chk,300000);
-</script></body></html>
+
+</script><script>(function(){let ver=null,busy=false;const Q=new URLSearchParams(location.search);
+async function go(v){busy=true;Q.set('v',v);const u=location.pathname+'?'+Q;try{await fetch(u,{cache:'reload'})}catch(e){}
+const d=document.documentElement;d.style.transition='opacity .35s';d.style.opacity=0;setTimeout(()=>location.replace(u),380)}
+window.AU_GO=()=>{if(window.AU_NEW&&!busy)go(window.AU_NEW)};
+async function chk(){if(busy)return;try{const v=(await(await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(!v)return;
+if(ver===null){ver=Q.get('v')||v;if(ver===v)return}
+if(v!==ver){window.AU_NEW=v;if(window.AU_WAIT)return;if(!window.AU_OK||window.AU_OK())go(v)}}catch(e){}}
+chk();setInterval(chk,20000)})();</script></body></html>

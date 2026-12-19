@@ -73,6 +73,12 @@ function tick(){
  if(i!==cur){const o=sl[cur];if(o){o.classList.remove('on');o.classList.add('out');setTimeout(()=>o.classList.remove('out'),800)}sl[i].classList.remove('out');sl[i].classList.add('on');cur=i}
  if(!Q.get('freeze'))setTimeout(tick,500)}
 tick();
-let ver=null;async function chk(){try{const t=(await (await fetch('version.txt?'+Date.now())).text()).trim();if(ver&&t!==ver&&$('sw').style.opacity!=='1')location.reload();ver=t}catch(e){}}
-chk();setInterval(chk,300000);
-</script></body></html>
+window.AU_OK=()=>$('sw').style.opacity!=='1';
+</script><script>(function(){let ver=null,busy=false;const Q=new URLSearchParams(location.search);
+async function go(v){busy=true;Q.set('v',v);const u=location.pathname+'?'+Q;try{await fetch(u,{cache:'reload'})}catch(e){}
+const d=document.documentElement;d.style.transition='opacity .35s';d.style.opacity=0;setTimeout(()=>location.replace(u),380)}
+window.AU_GO=()=>{if(window.AU_NEW&&!busy)go(window.AU_NEW)};
+async function chk(){if(busy)return;try{const v=(await(await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(!v)return;
+if(ver===null){ver=Q.get('v')||v;if(ver===v)return}
+if(v!==ver){window.AU_NEW=v;if(window.AU_WAIT)return;if(!window.AU_OK||window.AU_OK())go(v)}}catch(e){}}
+chk();setInterval(chk,20000)})();</script></body></html>

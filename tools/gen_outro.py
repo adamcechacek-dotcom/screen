@@ -1,3 +1,4 @@
+import sys,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from autoupdate import AU_JS
 import os;R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 import html as H, json, sys
 sys.path.insert(0,R+'/tools')
@@ -91,5 +92,5 @@ function tick(){{ const w=wall();
  if(Q.get('slide'))show(+Q.get('slide')); else show(which(Math.floor(w/1000)));
  if(!Q.get('freeze'))setTimeout(tick,200); }}
 document.fonts.ready.then(()=>{{setTimeout(fitAll,100);pl();tick()}});
-</script></body></html>'''
+</script>'''+AU_JS+'''</body></html>'''
 open(R+'/outro.html','w',encoding='utf-8').write(page); print(len(page),len(S))

@@ -1,3 +1,4 @@
+import sys,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from autoupdate import AU_JS
 import os;R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 import re,json,html as H,sys,asyncio
 sys.path.insert(0,R+'/tools')
@@ -126,8 +127,7 @@ function tick(){
  if(i!==cur){const o=sl[cur];if(o){o.classList.remove('on');o.classList.add('out');setTimeout(()=>o.classList.remove('out'),800)}sl[i].classList.remove('out');sl[i].classList.add('on');cur=i}
  if(!Q.get('freeze'))setTimeout(tick,500)}
 tick();
-let ver=null;async function chk(){try{const t=(await (await fetch('version.txt?'+Date.now())).text()).trim();if(ver&&t!==ver&&$('sw').style.opacity!=='1')location.reload();ver=t}catch(e){}}
-chk();setInterval(chk,300000);
+window.AU_OK=()=>$('sw').style.opacity!=='1';
 """%CH
 out=f"""<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BJB – TV</title><link rel="stylesheet" href="fonts/fonts.css"><style>
 html,body{{width:100%;height:100%;background:#fff;overflow:hidden}}
@@ -137,6 +137,6 @@ html,body{{width:100%;height:100%;background:#fff;overflow:hidden}}
 .gc .rw{{font-size:50px}}.gc .rows{{gap:26px}}.gc .sub{{font-size:30px;line-height:1.2}}.gc .gt{{margin-bottom:26px}}
 .sl{{position:absolute;inset:0;opacity:0;transform:translateY(100%)}}.sl.on{{opacity:1;transform:none;transition:transform .6s cubic-bezier(.16,1,.3,1),opacity .6s}}.sl.out{{opacity:0;transform:translateY(-100%);transition:transform .6s cubic-bezier(.16,1,.3,1),opacity .6s}}
 #sw{{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .9s ease;pointer-events:none}}#yt{{width:100%;height:100%;border:0}}
-</style></head><body><div id="st"><div class="a lg" style="left:90px;top:60px;width:410px">{logo}</div>{CDB}{CLK}<div class="a rb" id="bar"></div><div class="a g16">{SLH}<div id="sw"><iframe id="yt" allow="autoplay; encrypted-media"></iframe></div></div>{side}</div><script>{JS}</script></body></html>"""
+</style></head><body><div id="st"><div class="a lg" style="left:90px;top:60px;width:410px">{logo}</div>{CDB}{CLK}<div class="a rb" id="bar"></div><div class="a g16">{SLH}<div id="sw"><iframe id="yt" allow="autoplay; encrypted-media"></iframe></div></div>{side}</div><script>{JS}</script>{AU_JS}</body></html>"""
 open(R+'/index.html','w',encoding='utf-8').write(out)
 print(len(out))

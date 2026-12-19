@@ -1,3 +1,4 @@
+import sys,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from autoupdate import AU_JS
 import os;R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 import re,sys,runpy,types
 src=open(R+'/tools/prayer.py',encoding='utf-8').read()
@@ -23,8 +24,7 @@ function pragueSec(){const p=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/P
 let cur=-1;
 function tick(){let i=q.has('slide')?(+q.get('slide')-1):Math.floor(pragueSec()/D)%K.length;if(i!==cur){const o=K[cur];K.forEach(k=>k.classList.remove('on'));if(o){o.classList.add('out');setTimeout(()=>o.classList.remove('out'),700)}K[i].classList.remove('out');K[i].classList.add('on');cur=i}}
 tick();if(!q.has('freeze'))setInterval(tick,500);
-let ver=null;async function chk(){try{const t=(await (await fetch('version.txt?'+Date.now())).text()).trim();if(ver&&t!==ver)location.reload();ver=t}catch(e){}}
-chk();setInterval(chk,300000);
+
 </script>'''
-html=f'<!doctype html><html lang="cs"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Ztišení</title><link rel=stylesheet href=fonts/fonts.css><style>{css}{extra}</style><body><div id="st"><div id="lg">{logo}</div><div class="pw"><div class="hd"><div class="a">Prostor pro vaše ztišení</div><div class="b">Zanedlouho budeme pokračovat</div></div>{cards}</div></div>{js}</body></html>'
+html=f'<!doctype html><html lang="cs"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Ztišení</title><link rel=stylesheet href=fonts/fonts.css><style>{css}{extra}</style><body><div id="st"><div id="lg">{logo}</div><div class="pw"><div class="hd"><div class="a">Prostor pro vaše ztišení</div><div class="b">Zanedlouho budeme pokračovat</div></div>{cards}</div></div>{js}'+AU_JS+'</body></html>'
 open(R+'/ztiseni.html','w',encoding='utf-8').write(html)

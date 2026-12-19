@@ -1,3 +1,4 @@
+import sys,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from autoupdate import AU_JS
 import os;R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 import html as H, json, sys
 sys.path.insert(0,R+'/tools')
@@ -97,5 +98,5 @@ function tick(){{ const w=wall(), rem=Math.ceil((target(w)-w)/1000);
  else {{ soon=false; const lb=rem>=86400?'Začínáme v neděli v 9:30':'Začínáme v 9:30'; if(bl.textContent!==lb)bl.textContent=lb; setNum(f(rem)); }}
  if(!Q.get('freeze'))setTimeout(tick,200); }}
 document.fonts.ready.then(()=>{{if(Q.get('tv')){{document.body.classList.add('tv');}}setTimeout(fitAll,100);pl();tick()}});
-</script></body></html>'''
+</script>'''+AU_JS+'''</body></html>'''
 open(R+'/obs.html','w',encoding='utf-8').write(page); print(len(page),len(S))

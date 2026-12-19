@@ -1,3 +1,4 @@
+import sys,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from autoupdate import AU_JS
 """Oznámení pro ProPresenter jako webové stránky (program po 3 řádcích, akce) – tmavý design ze začáteční smyčky, staticky.
 
 Stránky si data čtou až v prohlížeči z data/program.json a data/akce.json a každých 30 s je načtou znovu,
@@ -64,7 +65,7 @@ async function load(){
   }catch(e){}
 }
 load();setInterval(load,30000);
-</script></body></html>"""
+</script>"""+AU_JS+"""</body></html>"""
 
 pages = [("program", p) for p in (1, 2, 3)] + [("akce", 1)]
 for kind, p in pages:

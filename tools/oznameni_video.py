@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Oznámení BJB Olomouc – tmavá smyčka pro projektor, JPG slidy a plán programu pro Canvu.
+"""Oznámení BJB Olomouc – tmavá MP4 smyčka pro projektor (začátek / konec) a program týdne.
 
 Program na týden po oznamované neděli se bere z webu (baptisteolomouc.cz/program + /program.ics),
 navíc Kotva (každý druhý týden) a nedělní Modlitby. Jednorázové akce se připíší ke skupině, kam patří.
 
-  python3 oznameni_video.py --sunday 2026-10-25 --akce akce.json --out out --plan       # program + canva_plan.json
-  python3 oznameni_video.py --sunday 2026-10-25 --akce akce.json --webshot web.png --out out --preview
-  python3 oznameni_video.py ... --slides [--ending]      # JPG slidy
-  python3 oznameni_video.py ... [--ending]               # MP4 smyčka (50 fps)
+  python3 oznameni_video.py --sunday 2026-12-06 --akce akce.json --out out --plan          # program + kotva
+  python3 oznameni_video.py --sunday 2026-12-06 --akce akce.json --program program_video.json \
+      --img echo=plakat.png [--img kontakt=a.jpg,b.jpg] --out out --preview                # PNG náhledy scén
+  python3 oznameni_video.py ... [--ending]          # MP4 smyčka 50 fps (začátek, s --ending konec)
 """
 import datetime as dt, html as H, json, re, urllib.request
 from dateutil.rrule import rrulestr
@@ -58,7 +58,7 @@ def _html_info():
     return out
 
 GROUPS = [  # (klíčová slova v názvu jednorázové akce, skupina)
-    (("mládež", "kontakt", "mladej"), "Mládež Kontakt"),
+    (("mládež", "kontakt", "mladej", "funtakt"), "Mládež Kontakt"),
     (("fusion",), "Fusion"),
     (("skaut", "světlušk", "vlčat"), "Skauti"),
     (("biblick",), "Biblická hodina"),
@@ -149,7 +149,15 @@ def week_program(sunday, kotva=None):
             r = row(title, max(0, (o.date() - mon).days) if o.date() >= mon else 0, title, o.hour * 60 + o.minute)
             r["lines"] = [when if not timed or end != o.date() else f"{fmt_d(o.date())} od {hm(o)}"]
     out = sorted(rows.values(), key=lambda r: r["_k"])
-    return [{"day": r["day"], "title": r["title"], "lines": r["lines"]} for r in out]
+    return skupinky([{"day": r["day"], "title": r["title"], "lines": r["lines"]} for r in out])
+
+def skupinky(rows):
+    """Biblické skupinky: nadpis „Biblické skupinky“, den „Individuálně“, bez data a času
+    (jinak řádek Biblická hodina se svým dnem a časem)."""
+    for r in rows:
+        if "skupink" in r["title"].lower() or any("skupink" in x.lower() for x in r["lines"]):
+            r["day"], r["title"], r["lines"] = "Individuálně", "Biblické skupinky", []
+    return rows
 
 def paginate(rows, per=3):
     import math
@@ -199,21 +207,10 @@ def latest_episode():
     buf = io.BytesIO(); im.save(buf, "JPEG", quality=92)
     dur = g("itunes:duration")
     secs = sum(int(x) * 60 ** i for i, x in enumerate(reversed(dur.split(":"))))
-    return dict(date=date, author=g("itunes:author"), dur=dur, secs=secs, cover=b64(buf.getvalue(), "image/jpeg"))
-
-def load_webshot(path):
-    """Celostránkový screenshot webu: ořízne prázdné boky, zmenší na 2400 px, JPEG."""
-    from PIL import Image, ImageOps
-    import numpy as np
-    Image.MAX_IMAGE_PIXELS = None
-    im = Image.open(path).convert("RGB"); w, h = im.size
-    g = np.asarray(ImageOps.grayscale(im.crop((0, 0, w, min(h, 4000)))))
-    cols = [x for x in range(w) if (g[:, x] < 235).mean() > 0.02]
-    pad = int(w * 0.03)
-    l, r = (max(0, cols[0] - pad), min(w, cols[-1] + pad)) if cols else (0, w)
-    im = im.crop((l, 0, r, h)); im = im.resize((2400, int(im.size[1] * 2400 / im.size[0])), Image.LANCZOS)
-    buf = io.BytesIO(); im.save(buf, "JPEG", quality=88, optimize=True)
-    return b64(buf.getvalue(), "image/jpeg")
+    title = re.sub(r"\s*\(\d{1,2}\.\d{1,2}\.\d{4}\)\s*$", "", full).strip()
+    MES = ["ledna", "února", "března", "dubna", "května", "června", "července", "srpna", "září", "října", "listopadu", "prosince"]
+    nice = f"{int(m.group(1))}. {MES[int(m.group(2)) - 1]} {m.group(3)}" if m else ""
+    return dict(date=date, nice=nice, title=title, author=g("itunes:author"), dur=dur, secs=secs, cover=b64(buf.getvalue(), "image/jpeg"))
 
 def qr_svg(data, color="#1e1e1e"):
     import segno
@@ -239,11 +236,6 @@ def picon(name, color, size, uid):
     return f'<svg viewBox="0 0 24 24" width="{size}" height="{size}" style="display:block;flex:none">{PLAT[name]("ic"+str(uid), color)}</svg>'
 
 ICO = {
- "cal": '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
- "live": '<circle cx="12" cy="12" r="2.4" fill="#fff" stroke="none"/><path d="M8.2 8.2a5.4 5.4 0 0 0 0 7.6M15.8 8.2a5.4 5.4 0 0 1 0 7.6M5.4 5.4a9.3 9.3 0 0 0 0 13.2M18.6 5.4a9.3 9.3 0 0 1 0 13.2"/>',
- "lock": '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
- "globe": '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.6 5.5 3.6 8.5s-1.1 5.9-3.6 8.5c-2.5-2.6-3.6-5.5-3.6-8.5s1.1-5.9 3.6-8.5z"/>',
- "play": '<circle cx="12" cy="12" r="8.5"/><path d="M10.2 8.8v6.4l5-3.2z" fill="#fff"/>',
  "info": '<circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r="1.25" fill="#fff" stroke="none"/>',
 }
 def ico(n, sz):
@@ -261,73 +253,100 @@ def E(h, o, a="up", cls="", d=0):
     return f'<div class="e {cls}" data-o="{o}" data-d="{d}" data-a="{a}">{h}</div>'
 
 def words(t, o0, cls):
+    if ANIM: return E(t, o0, "rise", cls)
     return " ".join(E(w, o0 + i, "rise", cls) for i, w in enumerate(t.split()))
 
-def build(sunday, rows, akce, ending, webshot):
+ANIM = "zoom"  # celá scéna najednou: přiletí z dálky, na konci se rozletí ke kameře (None = staré animace po prvcích)
+def build(sunday, rows, akce, ending, imgs=None):
+    rows = skupinky([dict(r) for r in rows])
     faces, logo = site_assets(); ep = latest_episode()
     fontcss = "".join(f'@font-face{{font-family:DMS;font-weight:100 1000;src:url({d}) format("woff2-variations");unicode-range:{r}}}' for d, r in faces)
     scenes = []  # (kind, slug, html, dur)
     l1, l2, en = (("Přejeme vám", "požehnanou neděli", "We wish you a blessed Sunday") if ending else ("Vítejte", "na bohoslužbě", "Welcome to the worship service"))
     scenes.append(("welcome", "pozehnanou_nedeli" if ending else "vitejte",
-        f'<div class="wlogo">{E(logo, 0, "up")}</div><div class="line">{words(l1, 1, "wt")}</div><div class="line">{words(l2, 3, "wt")}</div>{E(en, 6, "track", "we")}', 7))
+        f'<div class="eqw"><div class="wlogo">{E(logo, 0, "up")}</div><div class="line">{words(l1, 1, "wt")}</div><div class="line eqh">{words(l2, 3, "wt")}</div>{E(en, 6, "track", "we eq")}{'' if ending else '<div class="cdw cdpill">Začínáme za <b class="cdt">0:00</b></div>'}</div>', 7))
+    if not ending:
+        TLUMO_WEB = "https://tlumo.app/"
+        GPLAY = "https://play.google.com/store/apps/details?id=net.bjbol.hear"
+        APPST = "https://apps.apple.com/us/app/hear-bjb/id6761297603"
+        tiles = "".join(f'<div class="trc"><div class="trt">{qr_svg(u)}</div><div class="trl">{l}</div></div>' for u, l in ((GPLAY, "Android"), (APPST, "iPhone / iPad"), (TLUMO_WEB, "Web")))
+        scenes.append(("preklad", "english_translation", f'''
+          <div class="trw">
+          {E("English translation", 0, "up", "trh eqh")}
+          {E("App <b>Tlumo</b> or <b>olomouc.tlumo.app</b> + your headphones", 1, "up", "trs eq")}
+          <div class="trq">{E(tiles, 2, "pop", "trqi")}</div>
+          {E('<span class="ic">' + ico("info", 40) + '</span><span>No phone? Borrow a headset upstairs on the balcony</span>', 3, "up", "pill eq")}
+          </div>''', 12))
     for pi, page in enumerate(paginate(rows)):
-        items = "".join(
-            f'<div class="prow">{E(f"<span class=pday>{H.escape(r["day"])}</span><span class=ptitle>{H.escape(r["title"])}</span>", i * 2, "left" if i % 2 == 0 else "right", "phead fit")}'
-            + (E(" · ".join(nb(x) for x in r["lines"]), i * 2 + 1, "up", "plines fit") if r["lines"] else "") + "</div>"
-            for i, r in enumerate(page))
+        items = '<div class="pgrid fit">' + "".join(
+            E(f'<span class="pday{" sm" if len(r["day"]) > 8 else ""}">{H.escape(r["day"])}</span>', i * 2, "left", "pdc")
+            + E(f'<div class="ptitle">{H.escape(r["title"])}</div>' + (f'<div class="plines">{"<br>".join(nb(y) for x in r["lines"] for y in x.split(" · "))}</div>' if r["lines"] else ""), i * 2 + 1, "up", "ptc")
+            for i, r in enumerate(page)) + "</div>"
         scenes.append(("prog", f"program_{pi+1}", items, 9 if len(page) < 3 else 10))
     if akce:
-        arows = "".join(E(f'<span class="ad">{H.escape(d)}</span><span class="an">{nb(n)}</span>', i, "left" if i % 2 == 0 else "right", "arow fit") for i, (d, n) in enumerate(akce[:4]))
-        note = E(f'<span class="ic">{ico("info", 40)}</span><span>Všechny plánované akce najdete na webu v&nbsp;sekci <b>Pro členy</b></span>', 6, "up", "pill fit")
-        scenes.append(("akce", "akce", arows + note, 10))
+        arows = '<div class="agrid eqh fit">' + "".join(E(f'<span class="ad">{H.escape(d)}</span>', i * 2, "left", "adc") + E(f'<span class="an">{nb(n)}</span>', i * 2 + 1, "up", "anc") for i, (d, n) in enumerate(akce[:4])) + "</div>"
+        note = E(f'<span class="ic">{ico("info", 40)}</span><span>Všechny plánované akce najdete na webu v&nbsp;sekci <b>Pro členy</b></span>', 8, "up", "pill eq")
+        scenes.append(("akce", "akce", f'<div class="eqw">{arows}{note}</div>', 10))
+    for kind, slug, srcs, dur in (imgs or []):
+        if len(srcs) == 1:
+            body = E(f'<img class="poster" src="{srcs[0]}">', 0, "pop")
+        else:
+            body = '<div class="pair">' + "".join(E(f'<img class="pairimg" src="{u}">', i, "pop") for i, u in enumerate(srcs)) + '</div>'
+        scenes.append((kind, slug, body, dur))
     plats = [("spotify", "#1DB954", "Spotify"), ("apple", "#B06AF0", "Apple Podcasts"), ("youtube", "#FF3344", "YouTube")]
     plat = "".join(f'<span class="plat">{picon(n, c, 60, 300+i)}{t}</span>' for i, (n, c, t) in enumerate(plats))
     scenes.append(("podcast", "podcast", f'''
-      <div class="line ph">{words("Poslechněte si minulá kázání", 0, "phw")}</div><div class="line ph">{words("i&nbsp;jako podcast", 4, "phw")}</div>
-      <div class="pcrow">{E(f'<img class="cover" src="{ep["cover"]}">', 3, "pop")}<div class="pinfo">{E("Kázání z&nbsp;minulého týdne", 4, "left", "ptl")}{E(f'{H.escape(ep["author"])} · {H.escape(ep["date"])}', 5, "left", "pwho")}</div></div>
-      {E(f'<div class="pctrl"><div class="play"><svg viewBox="0 0 24 24" width="40" height="40"><path id="ppath" fill="#000" d="M8 5v14l11-7z"/></svg></div><div class="tw"><div class="track"><div class="fill" id="pfill"></div><div class="knob" id="pknob"></div></div><div class="tl"><span id="pel">0:00</span><span>{ep["dur"]}</span></div></div></div>', 6, "up")}
-      {E(plat, 7, "up", "plats")}''', 9))
-    if webshot:
-        WD = 8.7
-        feats = [("play", "Kázání a&nbsp;podcast"), ("live", "Živé vysílání"), ("cal", "Program a&nbsp;kalendář"), ("globe", "Also in English")]
-        grid = "".join(E(f'<span class="ic big">{ico(n, 64)}</span><span>{t}</span>', i, "up", "feat", d=WD) for i, (n, t) in enumerate(feats))
-        mem = E(f'<span class="ic big">{ico("lock", 64)}</span><span><b>Nově i&nbsp;sekce pro členy</b><br>přihlášení e-mailem, na který vám chodí sborové e-maily</span>', 5, "up", "mem", d=WD)
-        scenes.append(("web", "web", f'''
-          {E("Máme nový web", 0, "track", "kick")}
-          {E("baptisteolomouc.cz", 1, "rise", "wurl")}
-          <div class="wbox">{E(f'<div class="wwin"><img id="wshot" src="{webshot}"></div>', 2, "up")}<div class="wover"><div class="fgrid">{grid}</div>{mem}</div></div>''', 17))
+      <div class="eqw pcw">{E("Kázání i&nbsp;jako podcast", 0, "up", "phw eqh")}
+      <div class="pcrow">{E(f'<img class="cover" src="{ep["cover"]}">', 3, "pop")}<div class="pinfo">{E(nb(ep["title"]), 4, "left", "ptl")}{E(f'{H.escape(ep["author"])} · neděle {H.escape(ep["nice"])}', 5, "left", "pwho")}</div></div>
+      {E(f'<div class="pctrl"><div class="play"><svg viewBox="0 0 24 24" width="40" height="40"><path id="ppath" fill="#000" d="M8 5v14l11-7z"/></svg></div><div class="tw"><div class="track"><div class="fill" id="pfill"></div><div class="knob" id="pknob"></div></div><div class="tl"><span id="pel">0:00</span><span>{ep["dur"]}</span></div></div></div>', 6, "up", "pcp")}
+      {E(plat, 7, "up", "plats")}</div>''', 9))
     scenes.append(("ezp", "ezpravodaj", f'''
       {E(f'<div class="qtile">{qr_svg(EZPRAVODAJ)}</div>', 0, "pop")}
       {E("eZpravodaj BJB", 1, "rise", "ezh")}
-      {E("Zprávy z&nbsp;celé BJB e-mailem", 2, "up", "lead")}''', 8))
+      {E("Naskenujte a&nbsp;přihlaste se k&nbsp;odběru zpravodaje", 2, "up", "lead")}''', 8))
     durs = [s[3] for s in scenes]
     css = f'''{fontcss}
 *{{box-sizing:border-box;margin:0;padding:0}}
+/* akcent BJB bordó #8F244B: pilulky dnů/dat, odpočet, přehrávač (informační pilulky zůstávají šedé) */
+.pday,.ad{{background:#8F244B!important;color:#fff!important}} .cdpill{{background:rgba(143,36,75,.55)!important}} .play{{background:#8F244B!important}} .play path{{fill:#fff}} .fill,.knob{{background:#8F244B!important}}
 html,body{{width:1920px;height:1080px;overflow:hidden;background:#000;color:#fff;font-family:DMS,sans-serif;-webkit-font-smoothing:antialiased}}
 b{{font-weight:800}}
-#glow{{position:absolute;inset:0}}
+#glow{{position:absolute;left:-600px;top:-400px;width:3120px;height:1880px;background:radial-gradient(1100px 760px at 50% 50%, rgba(255,255,255,.05), rgba(255,255,255,0) 70%);will-change:transform}}
+.scene{{visibility:hidden}} .scene.act{{will-change:transform,opacity}}
 .scene{{position:absolute;inset:0;padding:56px 70px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}}
 .e{{opacity:0}} .m{{display:inline-block;overflow:hidden;padding-bottom:.16em;margin-bottom:-.16em;vertical-align:top}} .mi{{display:inline-block;transform:translateY(140%)}}
 .line{{white-space:nowrap;line-height:1.04}}
 .wlogo{{width:560px;height:207px;margin-bottom:64px;color:#fff}} .wlogo svg{{width:100%;height:100%;display:block}} .wlogo .e{{width:100%;height:100%}}
 .line .wt,.line{{font-size:180px}} .wt{{font-weight:800;letter-spacing:-4px}}
 .we{{font-size:76px;margin-top:44px;font-weight:500;color:#fff}}
+.si{{display:flex;flex-direction:column;align-items:center;justify-content:center;max-width:100%;max-height:100%}}
+.cdpill{{display:none;align-items:center;gap:24px;font-size:50px;font-weight:500;padding:12px 40px 14px;border-radius:999px;background:rgba(255,255,255,.14);font-variant-numeric:tabular-nums;white-space:nowrap}}
+.cdpill b{{font-size:64px;font-weight:800}}
+body.cd .cdw{{display:flex;margin-top:44px}}
+#cdp{{position:absolute;left:50%;bottom:50px;transform:translateX(-50%);z-index:9}}
+body.cd.cdo #cdp{{display:flex}}
+body.cd .scene:not([data-kind="welcome"]){{inset:0 0 170px 0;padding:44px 70px 0}}
+body.cd .scene:not([data-kind="welcome"])>.si{{zoom:.78}}
+body.cd .scene:not([data-kind="welcome"]) .poster{{max-height:1060px}}
+.pgrid{{display:grid;grid-template-columns:auto auto;column-gap:44px;row-gap:46px;align-items:start;text-align:left}} .pdc{{justify-self:stretch;margin-top:30px}} .pdc .pday{{display:block;text-align:center}} .ptitle{{line-height:1}} .ptc .plines{{margin-top:10px;white-space:nowrap}}
+.agrid{{display:grid;grid-template-columns:auto auto;column-gap:40px;row-gap:40px;align-items:center;text-align:left}} .adc{{justify-self:stretch}} .adc .ad{{display:block;text-align:center}} .anc{{white-space:nowrap}}
+.eqw{{display:flex;flex-direction:column;align-items:center}} .eqw .pill{{justify-content:center}} .pcw .pcp{{align-self:stretch}} .pcw .pctrl{{width:100%}} .pcw .phw{{font-size:130px;white-space:nowrap}}
 .prow{{margin:34px 0;display:flex;flex-direction:column;align-items:center;max-width:1780px}}
 .phead{{display:flex;align-items:center;gap:36px;white-space:nowrap}}
-.pday{{font-size:58px;font-weight:800;color:#000;background:#fff;border-radius:999px;padding:8px 36px 10px}}
+.pday{{font-size:58px;font-weight:800;color:#000;background:#fff;border-radius:999px;padding:8px 36px 10px}} .pday.sm{{font-size:38px;padding:17px 30px 19px}}
 .ptitle{{font-size:138px;font-weight:800;letter-spacing:-3px;line-height:1.08}}
 .plines{{font-size:70px;font-weight:500;line-height:1.2;margin-top:6px;white-space:nowrap}}
 .arow{{display:flex;align-items:center;gap:36px;margin:24px 0;white-space:nowrap}}
-.ad{{font-size:64px;font-weight:800;color:#000;background:#fff;border-radius:999px;padding:8px 32px 10px}}
-.an{{font-size:110px;font-weight:800;letter-spacing:-2px}}
+.ad{{font-size:58px;font-weight:800;color:#000;background:#fff;border-radius:999px;padding:7px 32px 10px}}
+.an{{font-size:92px;font-weight:800;letter-spacing:-2px}}
 .pill{{display:flex;align-items:center;gap:22px;margin-top:56px;padding:14px 40px 14px 14px;border-radius:999px;background:rgba(255,255,255,.16);font-size:50px;font-weight:500;white-space:nowrap}}
 .ic{{width:68px;height:68px;border-radius:50%;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;flex:none}} .ic svg{{display:block}}
 .ic.big{{width:116px;height:116px}}
 .ph,.phw{{font-size:116px}} .phw{{font-weight:800;letter-spacing:-3px}}
 .pcrow{{display:flex;align-items:center;gap:50px;margin-top:54px}} .pinfo{{text-align:left}}
 .cover{{width:300px;height:300px;border-radius:30px;display:block}}
-.ptl{{font-size:84px;font-weight:800;letter-spacing:-2px;white-space:nowrap}}
-.pwho{{font-size:58px;font-weight:500;margin-top:12px;white-space:nowrap}}
+.ptl{{font-size:70px;font-weight:800;letter-spacing:-1.5px;line-height:1.08;max-width:1050px}}
+.pwho{{font-size:42px;font-weight:500;margin-top:18px;white-space:nowrap;opacity:.85}}
 .pctrl{{display:flex;align-items:center;gap:34px;width:1360px;margin-top:50px;text-align:left}}
 .play{{width:104px;height:104px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;flex:none}}
 .tw{{flex:1;padding-top:34px}} .track{{position:relative;height:10px;border-radius:5px;background:#555}}
@@ -336,14 +355,10 @@ b{{font-weight:800}}
 .tl{{display:flex;justify-content:space-between;margin-top:12px;font-size:44px;font-weight:600;font-variant-numeric:tabular-nums}}
 .plats{{display:flex;gap:60px;margin-top:44px;font-size:60px;font-weight:700}} .plat{{display:flex;align-items:center;gap:18px}}
 .kick{{font-size:66px;font-weight:700}}
-.wurl{{font-size:170px;font-weight:800;letter-spacing:-5px;line-height:1.05}}
-.wbox{{position:relative;width:1152px;height:648px;margin-top:34px}}
-.wwin{{width:1152px;height:648px;border-radius:32px;overflow:hidden}} #wshot{{display:block;width:1152px;height:auto}}
-.wover{{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:1780px;display:flex;flex-direction:column;align-items:center}}
-.fgrid{{display:grid;grid-template-columns:auto auto;justify-content:center;column-gap:130px;row-gap:44px}}
-.feat{{display:flex;align-items:center;gap:30px;font-size:68px;font-weight:800;letter-spacing:-1px;text-align:left;white-space:nowrap}}
-.mem{{display:flex;align-items:center;gap:30px;margin-top:56px;padding:22px 50px 22px 22px;border-radius:80px;background:rgba(255,255,255,.14);text-align:left;font-size:52px;font-weight:500;line-height:1.25}}
-.mem b{{font-size:64px}}
+.poster{{max-width:1880px;max-height:1044px;border-radius:16px;display:block}}
+.pair{{display:flex;gap:24px;align-items:center;justify-content:center}} .pairimg{{max-width:924px;max-height:1044px;border-radius:16px;display:block}}
+.trw{{display:flex;flex-direction:column;align-items:center}} .trh{{font-size:150px;font-weight:800;letter-spacing:-4px;line-height:1;white-space:nowrap}} .trs{{font-size:62px;font-weight:500;margin-top:26px;white-space:nowrap}} .trw .pill{{justify-content:center}} .trw .trq{{width:100%}} .trw .trqi{{justify-content:space-between}}
+.trq{{margin-top:50px}} .trqi{{display:flex;gap:70px}} .trc{{display:flex;flex-direction:column;align-items:center}} .trt{{width:330px;height:330px;background:#fff;border-radius:30px;padding:12px}} .trt svg{{width:100%;height:100%;display:block}} .trl{{font-size:44px;font-weight:700;margin-top:16px}}
 .qtile{{background:#fff;border-radius:36px;padding:18px;width:600px;height:600px}} .qtile svg{{width:100%;height:100%;display:block}}
 .ezh{{font-size:130px;font-weight:800;letter-spacing:-3px;margin-top:40px}}
 .lead{{font-size:62px;font-weight:500;margin-top:16px}}
@@ -353,14 +368,29 @@ const DUR={json.dumps(durs)}, KIND={json.dumps([s[0] for s in scenes])}, LOOP=DU
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), expo=x=>x>=1?1:1-Math.pow(2,-10*x), oq=x=>1-Math.pow(1-clamp(x),4), icub=x=>x*x*x, io=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
 const back=x=>{{const c1=1.4,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)}};
 let fitted=false;
-function fit(){{ document.querySelectorAll('.fit').forEach(e=>{{ const max=1780; const w=e.scrollWidth; if(w>max){{ e.style.zoom=(max/w).toFixed(4); }} }}); fitted=true; }}
+function fit(){{ document.querySelectorAll('.fit').forEach(e=>{{ const max=1780; const w=e.scrollWidth; if(w>max){{ e.style.zoom=(max/w).toFixed(4); }} }});
+  document.querySelectorAll('.trw,.eqw').forEach(c=>{{ const W=c.querySelector('.eqh').getBoundingClientRect().width; c.querySelectorAll('.eq').forEach(e=>{{ e.style.zoom=(W/e.getBoundingClientRect().width).toFixed(4); }}); }}); fitted=true; }}
 const SC=[...document.querySelectorAll('.scene')].map(s=>[...s.querySelectorAll('[data-a]')].map(e=>({{e:e.dataset.a==='rise'?e.firstElementChild:e,a:e.dataset.a,o:+e.dataset.o,dd:+(e.dataset.d||0)}})));
-const glow=document.getElementById('glow'), wshot=document.getElementById('wshot');
+const glow=document.getElementById('glow');
 const pfill=document.getElementById('pfill'),pknob=document.getElementById('pknob'),pel=document.getElementById('pel'),ppath=document.getElementById('ppath'); const EPS={ep['secs']};
+const ANIM=%ANIM%; const SCN=[...document.querySelectorAll('.scene')]; if(!ANIM) SCN.forEach(x=>x.style.visibility='visible');
+const ei=x=>x<=0?0:Math.pow(2,10*x-10);
+function sceneAnim(k,lt,d){{
+  if(!window.__flat){{ document.querySelectorAll('[data-a]').forEach(e=>{{ if(e.dataset.a==='rise') e.firstElementChild.style.transform='none'; else {{e.style.opacity=1; e.style.transform='none';}} }}); window.__flat=1; }}
+  const IN=0.6, OUT=0.4;
+  SCN.forEach((s,i)=>{{ if(i!==k){{ if(s.style.visibility!=='hidden'){{ s.style.opacity=0; s.style.visibility='hidden'; s.classList.remove('act'); }} return; }}
+    if(s.style.visibility!=='visible'){{ s.style.visibility='visible'; s.classList.add('act'); }}
+    const a=expo(clamp(lt/IN)), b=ei(clamp((lt-(d-OUT))/OUT)); let o=1,tf='',cp='none',f='none';
+    if(ANIM==='maska'){{ const op=a*(1-b); cp=`inset(${{(50*(1-op)).toFixed(2)}}% 0 ${{(50*(1-op)).toFixed(2)}}% 0)`; tf=`scale(${{(1.08-0.08*a+0.04*b).toFixed(4)}})`; }}
+    else if(ANIM==='posun'){{ tf=`translateY(${{((1-a)*260-b*260).toFixed(1)}}px)`; o=clamp(a*1.4)*(1-clamp(b*1.4)); f=`blur(${{((1-a)*14+b*14).toFixed(1)}}px)`; }}
+    else if(ANIM==='zoom'){{ tf=`scale(${{(0.82+0.18*a+0.35*b).toFixed(4)}})`; o=clamp(a*1.3)*(1-clamp(b*1.2)); }}
+    const ov=o.toFixed(3); if(s.style.opacity!==ov) s.style.opacity=ov; if(s.style.transform!==tf) s.style.transform=tf; if(cp!=='none'||s.style.clipPath) s.style.clipPath=cp==='none'?'':cp; if(f!=='none'||s.style.filter) s.style.filter=f==='none'?'':f; }});
+}}
 function render(t){{
   if(!fitted) fit();
   t=((t%LOOP)+LOOP)%LOOP; let k=0; while(k<DUR.length-1&&t>=START[k+1])k++;
   const lt=t-START[k], d=DUR[k];
+  if(ANIM){{ sceneAnim(k,lt,d); }} else
   SC.forEach((els,i)=>els.forEach(({{e,a,o,dd}})=>{{
     const on=i===k;
     if(a==='rise'){{ if(!on){{e.style.transform='translateY(140%)';return}}
@@ -375,38 +405,20 @@ function render(t){{
     e.style.opacity=(io(clamp(p*1.15))*(1-x)).toFixed(4); e.style.transform=tr;
   }}));
   const w=2*Math.PI*t/LOOP, gx=960+260*Math.sin(w), gy=560+90*Math.sin(2*w);
-  glow.style.background=`radial-gradient(1100px 760px at ${{gx.toFixed(1)}}px ${{gy.toFixed(1)}}px, rgba(255,255,255,.05), rgba(255,255,255,0) 70%)`;
-  if(KIND[k]==='podcast'){{ ppath.setAttribute('d', lt>2.2?'M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z':'M8 5v14l11-7z');
-    const el=EPS*0.3*expo(clamp((lt-2.2)/1.8))+Math.max(0,lt-4.0), f=el/EPS; pfill.style.width=(f*100).toFixed(3)+'%'; pknob.style.left=(f*100).toFixed(3)+'%';
+  glow.style.transform=`translate3d(${{(gx-960).toFixed(1)}}px,${{(gy-560).toFixed(1)}}px,0)`;   // jen posun vrstvy (GPU), bez přepočtu gradientu
+  if(KIND[k]==='podcast'){{ ppath.setAttribute('d', 'M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z');
+    const el=EPS*0.3+lt, f=el/EPS; pfill.style.width=(f*100).toFixed(3)+'%'; pknob.style.left=(f*100).toFixed(3)+'%';
     const z=Math.floor(el); pel.textContent=Math.floor(z/60)+':'+String(z%60).padStart(2,'0'); }}
-  if(KIND[k]==='web'){{ const Hh=wshot.offsetHeight-648, q=clamp((lt-2.3)/5.4); wshot.style.transform=`translate3d(0,${{(-Hh*io(q)).toFixed(2)}}px,0)`;
-    wshot.style.opacity=(1-io(clamp((lt-7.8)/1.0))).toFixed(4); }}
 }}
-window.LOOP=LOOP; window.render=render;'''
-    body = "".join(f'<div class="scene" data-kind="{k}">{h}</div>' for k, _, h, _ in scenes)
+window.LOOP=LOOP; window.render=render;'''.replace('%ANIM%', json.dumps(ANIM))
+    body = "".join(f'<div class="scene" data-kind="{k}"><div class="si">{h}</div></div>' for k, _, h, _ in scenes)
+    if not ending:  # odpočet do 9:30 (jen živá webová stránka; v MP4 skrytý)
+        body += '<div id="cdp" class="cdpill">Začínáme za <b class="cdt">0:00</b></div>'
     html = f'''<!doctype html><html lang="cs"><head><meta charset="utf-8"><style>{css}</style></head><body><div id="glow"></div>{body}<script>{js}</script></body></html>'''
     holds, t = [], 0
     for i, (k, slug, _, d) in enumerate(scenes):
         holds.append((f"{i+1:02d}_{slug}", t + d - 1.2)); t += d
     return html, sum(durs), holds
-
-# ================= Canva: rozložení programových stran =================
-def canva_plan(rows):
-    """Které strany vzoru použít a kam dát řádky (top title, top lines). Vzorové programové strany: 4 (3 řádky), 5 (3), 6 (2)."""
-    pages = paginate(rows)
-    tpl = {1: [5], 2: [4, 5], 3: [4, 5, 6]}.get(len(pages))
-    if not tpl or (len(pages) == 3 and len(pages[2]) > 2):
-        raise SystemExit("Program má víc řádků, než se vejde na strany 4–6 vzoru. Zeptej se uživatele, co vynechat.")
-    plan = []
-    for tp, page in zip(tpl, pages):
-        T, out = 122.2, []
-        for r in page:
-            n = len(r["lines"])
-            fs = min(96, int(1120 / (len(r["title"]) * 0.58)))  # odhad šířky DM Sans Bold; box titulku je 1159 px
-            out.append({"day": r["day"], "title": r["title"], "title_font": fs, "lines": "\n".join(r["lines"]), "top_title": round(T, 1), "top_lines": round(T + 114.4 * fs / 96, 1)})
-            T += 114.4 * fs / 96 + n * 55.5 + 70
-        plan.append({"template_page": tp, "rows": out})
-    return plan
 
 # ================= render =================
 async def _frames(html_path, out_dir, loop, times=None, workers=3):
@@ -424,19 +436,58 @@ async def _frames(html_path, out_dir, loop, times=None, workers=3):
         await asyncio.gather(*[work(items[i::workers]) for i in range(workers)])
         await b.close()
 
+WEB_JS = """<script>
+(function(){
+  const fitPage=()=>{const s=Math.min(innerWidth/1920,innerHeight/1080);document.body.style.transform=`translate(${(innerWidth-1920*s)/2}px,${(innerHeight-1080*s)/2}px) scale(${s})`;};
+  document.documentElement.style.background='#000'; document.body.style.transformOrigin='0 0'; addEventListener('resize',fitPage); fitPage();
+  const q=new URLSearchParams(location.search); const T0=performance.now()-1000*(+q.get('t')||0);
+  window.AU_WAIT=true;
+  document.fonts.ready.then(()=>{ let last=0;
+    const fmt=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Prague',weekday:'short',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+    const wd=new Intl.DateTimeFormat('en-US',{timeZone:'Europe/Prague',weekday:'short'});
+    const NOW=q.get('now')?Date.parse(q.get('now')+'Z'):null, W0=Date.now();   // test: ?now=2026-12-20T09:17:00
+    const cdEls=[...document.querySelectorAll('.cdpill')], tEls=[...document.querySelectorAll('.cdt')];
+    function cd(t){ if(!cdEls.length) return;
+      let sun,sec; if(NOW!==null){const d=new Date(NOW+(Date.now()-W0));sun=d.getUTCDay()===0;sec=d.getUTCHours()*3600+d.getUTCMinutes()*60+d.getUTCSeconds()}
+      else {const p=fmt.format(new Date()).split(' ').pop().split(':').map(Number);sun=wd.format(new Date())==='Sun';sec=p[0]*3600+p[1]*60+p[2]}
+      const on=sun&&sec>=8*3600&&sec<9.75*3600, rem=9.5*3600-sec;
+      document.body.classList.toggle('cd',on);
+      if(on){ const txt=rem>0?(Math.floor(rem/60)+':'+String(rem%60).padStart(2,'0')):'';
+        cdEls.forEach(e=>{const b=e.querySelector('.cdt'); if(rem>0){ if(e.firstChild.nodeValue!=='Začínáme za ')e.firstChild.nodeValue='Začínáme za '; b.textContent=txt; b.style.display=''} else { e.firstChild.nodeValue='Brzy začínáme'; b.style.display='none'} }); }
+      const lt=((t%LOOP)+LOOP)%LOOP; document.body.classList.toggle('cdo', lt>=DUR[0]);   // pevná pilulka na všech scénách kromě Vítejte
+    }
+    (function f(now){ const t=(now-T0)/1000; render(t); cd(t);
+      const lt=((t%LOOP)+LOOP)%LOOP; if(window.AU_NEW && lt<last){ window.AU_GO(); return; } last=lt;  // nová verze až na konci smyčky
+      requestAnimationFrame(f); })(performance.now()); });
+})();
+</script>"""
+
+# Automatická aktualizace (stejný kód jako screen/tools/autoupdate.py)
+AU_JS = r"""<script>(function(){let ver=null,busy=false;const Q=new URLSearchParams(location.search);
+async function go(v){busy=true;Q.set('v',v);const u=location.pathname+'?'+Q;try{await fetch(u,{cache:'reload'})}catch(e){}
+const d=document.documentElement;d.style.transition='opacity .35s';d.style.opacity=0;setTimeout(()=>location.replace(u),380)}
+window.AU_GO=()=>{if(window.AU_NEW&&!busy)go(window.AU_NEW)};
+async function chk(){if(busy)return;try{const v=(await(await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(!v)return;
+if(ver===null){ver=Q.get('v')||v;if(ver===v)return}
+if(v!==ver){window.AU_NEW=v;if(window.AU_WAIT)return;if(!window.AU_OK||window.AU_OK())go(v)}}catch(e){}}
+chk();setInterval(chk,20000)})();</script>"""
+
+def web_page(html):
+    return html.replace("<head>", '<head><meta name="viewport" content="width=device-width,initial-scale=1">', 1).replace("</body>", WEB_JS + AU_JS + "</body>", 1)
+
 def main():
-    ap = argparse.ArgumentParser(description="Tmavá smyčka oznámení BJB Olomouc pro projektor (+ JPG slidy, + plán pro Canvu)")
+    ap = argparse.ArgumentParser(description="Tmavá smyčka oznámení BJB Olomouc pro projektor")
     ap.add_argument("--sunday", required=True, help="oznamovaná neděle YYYY-MM-DD")
     ap.add_argument("--akce", required=True, help='akce.json: [["30.10.–1.11.", "Konference mládeže BRNO"], ...] (max 4)')
-    ap.add_argument("--webshot", help="celostránkový screenshot webu; bez něj se scéna s webem vynechá")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--img", action="append", default=[], help="slug=cesta[,cesta2] plakáty, každý jako samostatná scéna přes celou výšku (nikdy vedle sebe)")
     ap.add_argument("--program", help="program.json (seznam řádků {day,title,lines}) místo načtení z webu")
     ap.add_argument("--kotva", choices=["auto", "ano", "ne"], default="auto")
     ap.add_argument("--ending", action="store_true", help="verze na konec bohoslužby")
     mode = ap.add_mutually_exclusive_group()
-    mode.add_argument("--plan", action="store_true", help="jen vypsat program a plán pro Canvu (program.json, canva_plan.json)")
+    mode.add_argument("--plan", action="store_true", help="jen vypsat program týdne (uloží out/program.json)")
     mode.add_argument("--preview", action="store_true", help="PNG náhledy scén")
-    mode.add_argument("--slides", action="store_true", help="JPG slidy (jeden na scénu)")
+    mode.add_argument("--web", action="store_true", help="živá HTML stránka pro GitHub Pages (ProPresenter ji zobrazí jako web na celou obrazovku)")
     a = ap.parse_args()
     out = pathlib.Path(a.out).resolve(); out.mkdir(parents=True, exist_ok=True)
     sunday = dt.date.fromisoformat(a.sunday)
@@ -446,19 +497,27 @@ def main():
         rows = week_program(sunday, None if a.kotva == "auto" else a.kotva == "ano")
         (out / "program.json").write_text(json.dumps(rows, ensure_ascii=False, indent=1))
     if a.plan:
-        plan = canva_plan(rows); (out / "canva_plan.json").write_text(json.dumps(plan, ensure_ascii=False, indent=1))
-        print(json.dumps({"kotva": is_kotva(sunday), "program": rows, "canva": plan}, ensure_ascii=False, indent=1)); return
-    akce = json.load(open(a.akce)); ws = load_webshot(a.webshot) if a.webshot else None
-    html, loop, holds = build(sunday, rows, akce, a.ending, ws)
+        print(json.dumps({"kotva": is_kotva(sunday), "program": rows}, ensure_ascii=False, indent=1)); return
+    akce = json.load(open(a.akce))
+    imgs = []
+    for spec in a.img:
+        slug, paths = spec.split("=", 1)
+        srcs = []
+        for p in paths.split(","):
+            from PIL import Image as _I
+            im = _I.open(p).convert("RGB"); im.thumbnail((1800, 1800))
+            buf = io.BytesIO(); im.save(buf, "JPEG", quality=92); srcs.append(b64(buf.getvalue(), "image/jpeg"))
+        # plakáty vždy po jednom, nikdy vedle sebe: víc obrázků v jednom --img = víc scén za sebou
+        for k, src in enumerate(srcs):
+            imgs.append(("img", slug if len(srcs) == 1 else f"{slug}_{k+1}", [src], 9))
+    html, loop, holds = build(sunday, rows, akce, a.ending, imgs)
     pre = "konec" if a.ending else "zacatek"
     hp = out / f"oznameni_{pre}.html"; hp.write_text(html)
     tag = f"{sunday.day}.{sunday.month}.{str(sunday.year)[2:]}"
+    if a.web:
+        wp = out / f"projektor_{pre}.html"; wp.write_text(web_page(html)); print("WEB", wp); return
     if a.preview:
         asyncio.run(_frames(hp, out, loop, [(f"nahled_{pre}_{n}.png", t) for n, t in holds])); print("NAHLEDY", out); return
-    if a.slides:
-        sd = out / f"Oznameni_{tag}_slidy" / pre; sd.mkdir(parents=True, exist_ok=True)
-        for f in sd.glob("*.jpg"): f.unlink()
-        asyncio.run(_frames(hp, sd, loop, [(f"{n}.jpg", t) for n, t in holds])); print("SLIDY", sd); return
     fr = out / f"frames_{pre}"; fr.mkdir(exist_ok=True)
     for f in fr.glob("*.jpg"): f.unlink()
     asyncio.run(_frames(hp, fr, loop))

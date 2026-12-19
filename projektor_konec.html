@@ -114,9 +114,7 @@ window.LOOP=LOOP; window.render=render;</script><script>
   const fitPage=()=>{const s=Math.min(innerWidth/1920,innerHeight/1080);document.body.style.transform=`translate(${(innerWidth-1920*s)/2}px,${(innerHeight-1080*s)/2}px) scale(${s})`;};
   document.documentElement.style.background='#000'; document.body.style.transformOrigin='0 0'; addEventListener('resize',fitPage); fitPage();
   const q=new URLSearchParams(location.search); const T0=performance.now()-1000*(+q.get('t')||0);
-  let ver=null, pending=false;
-  async function chk(){ try{ const v=(await (await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim(); if(ver===null) ver=v; else if(v!==ver) pending=true; }catch(e){} }
-  chk(); setInterval(chk,60000);
+  window.AU_WAIT=true;
   document.fonts.ready.then(()=>{ let last=0;
     const fmt=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Prague',weekday:'short',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
     const wd=new Intl.DateTimeFormat('en-US',{timeZone:'Europe/Prague',weekday:'short'});
@@ -132,7 +130,14 @@ window.LOOP=LOOP; window.render=render;</script><script>
       const lt=((t%LOOP)+LOOP)%LOOP; document.body.classList.toggle('cdo', lt>=DUR[0]);   // pevná pilulka na všech scénách kromě Vítejte
     }
     (function f(now){ const t=(now-T0)/1000; render(t); cd(t);
-      const lt=((t%LOOP)+LOOP)%LOOP; if(pending && lt<last){ location.reload(); return; } last=lt;  // nová verze až na konci smyčky
+      const lt=((t%LOOP)+LOOP)%LOOP; if(window.AU_NEW && lt<last){ window.AU_GO(); return; } last=lt;  // nová verze až na konci smyčky
       requestAnimationFrame(f); })(performance.now()); });
 })();
-</script></body></html>
+</script><script>(function(){let ver=null,busy=false;const Q=new URLSearchParams(location.search);
+async function go(v){busy=true;Q.set('v',v);const u=location.pathname+'?'+Q;try{await fetch(u,{cache:'reload'})}catch(e){}
+const d=document.documentElement;d.style.transition='opacity .35s';d.style.opacity=0;setTimeout(()=>location.replace(u),380)}
+window.AU_GO=()=>{if(window.AU_NEW&&!busy)go(window.AU_NEW)};
+async function chk(){if(busy)return;try{const v=(await(await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(!v)return;
+if(ver===null){ver=Q.get('v')||v;if(ver===v)return}
+if(v!==ver){window.AU_NEW=v;if(window.AU_WAIT)return;if(!window.AU_OK||window.AU_OK())go(v)}}catch(e){}}
+chk();setInterval(chk,20000)})();</script></body></html>

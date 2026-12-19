@@ -57,4 +57,11 @@ function tick(){ const w=wall();
  if(Q.get('slide'))show(+Q.get('slide')); else show(which(Math.floor(w/1000)));
  if(!Q.get('freeze'))setTimeout(tick,200); }
 document.fonts.ready.then(()=>{setTimeout(fitAll,100);pl();tick()});
-</script></body></html>
+</script><script>(function(){let ver=null,busy=false;const Q=new URLSearchParams(location.search);
+async function go(v){busy=true;Q.set('v',v);const u=location.pathname+'?'+Q;try{await fetch(u,{cache:'reload'})}catch(e){}
+const d=document.documentElement;d.style.transition='opacity .35s';d.style.opacity=0;setTimeout(()=>location.replace(u),380)}
+window.AU_GO=()=>{if(window.AU_NEW&&!busy)go(window.AU_NEW)};
+async function chk(){if(busy)return;try{const v=(await(await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(!v)return;
+if(ver===null){ver=Q.get('v')||v;if(ver===v)return}
+if(v!==ver){window.AU_NEW=v;if(window.AU_WAIT)return;if(!window.AU_OK||window.AU_OK())go(v)}}catch(e){}}
+chk();setInterval(chk,20000)})();</script></body></html>
