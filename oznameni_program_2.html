@@ -8,7 +8,7 @@ b{font-weight:800}
 .scene{position:absolute;inset:0;padding:56px 70px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 #in{display:flex;flex-direction:column;align-items:center}
 .pgrid{display:grid;grid-template-columns:auto auto;column-gap:44px;row-gap:46px;align-items:start;text-align:left}
-.pdc{justify-self:stretch;margin-top:30px} .pday{display:block;text-align:center;font-size:58px;font-weight:800;color:#000;background:#fff;border-radius:999px;padding:8px 36px 10px;white-space:nowrap}
+.pdc{justify-self:stretch;margin-top:30px} .pday{display:block;text-align:center;font-size:58px;font-weight:800;color:#000;background:#fff;border-radius:999px;padding:8px 36px 10px;white-space:nowrap} .pday.sm{font-size:38px;padding:17px 30px 19px}
 .ptitle{font-size:138px;font-weight:800;letter-spacing:-3px;line-height:1;white-space:nowrap}
 .plines{font-size:70px;font-weight:500;line-height:1.2;margin-top:10px;white-space:nowrap}
 .agrid{display:grid;grid-template-columns:auto auto;column-gap:40px;row-gap:40px;align-items:center;text-align:left}
@@ -35,7 +35,7 @@ async function load(){
     let html='';
     if(KIND==='program'){
       const pg=paginate(data.map(skupinky))[PAGE-1]||[];
-      if(pg.length) html='<div class="pgrid">'+pg.map(r=>`<div class="pdc"><span class="pday">${esc(r.day)}</span></div><div><div class="ptitle">${esc(r.title)}</div>`
+      if(pg.length) html='<div class="pgrid">'+pg.map(r=>`<div class="pdc"><span class="pday${r.day.length>8?' sm':''}">${esc(r.day)}</span></div><div><div class="ptitle">${esc(r.title)}</div>`
         +((r.lines||[]).length?`<div class="plines">${r.lines.flatMap(x=>x.split(' · ')).map(nb).join('<br>')}</div>`:'')+'</div>').join('')+'</div>';
     } else if(data.length){
       html='<div class="agrid">'+data.slice(0,4).map(([d,n])=>`<div class="ad">${esc(d)}</div><div class="an">${nb(n)}</div>`).join('')+'</div>'
