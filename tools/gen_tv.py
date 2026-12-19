@@ -82,9 +82,9 @@ AKCE=f'<div class="gc"><div class="grp"><div class="gt">Co nás čeká</div><div
 EZP=f'<div class="gc" style="justify-content:space-between"><div class="grp"><div class="gt">eZpravodaj BJB</div><div style="display:flex;flex-direction:column;gap:22px"><div class="il" style="font-size:38px;white-space:nowrap">{ic(MAIL)}Zprávy z celé BJB e-mailem</div><div class="il" style="font-size:38px;white-space:nowrap">{ic(PH)}Naskenujte QR kód</div></div></div><div class="qb"><div class="qq" style="width:300px;height:300px">{qe}</div></div></div>{dots(5,4)}'
 STR='<div class="strm"><svg viewBox="0 0 24 24" width="120" height="120"><circle cx="12" cy="12" r="10" fill="none" stroke="#fff" stroke-width="1.3"/><path d="M10 8l6 4-6 4z" fill="#fff"/></svg>Živé vysílání bohoslužby (YouTube)</div>'
 
-CDB='<div class="a" id="cd" style="left:1030px;top:60px;width:800px;height:150px;background:#111;border-radius:44px;display:none;align-items:center;color:#fff"><div id="cdn" style="display:flex;align-items:center;padding:0 60px;width:100%"><span style="font-size:40px;font-weight:500;flex:1;white-space:nowrap">Začínáme v 9:30</span><span style="width:3px;height:76px;flex:none;background:#ffffff55;margin:0 40px"></span><span id="cdt" style="flex:none;font-family:MONT;font-size:98px;line-height:1;width:280px;text-align:right">00:00</span></div><div id="cds" style="display:none;width:100%;text-align:center;font-size:60px;font-weight:800;letter-spacing:-1.5px">Bohoslužba začíná</div></div>'
+CDB='<div class="a" id="cd" style="left:1030px;top:60px;width:800px;height:150px;background:#111;border-radius:44px;display:none;align-items:center;color:#fff"><div id="cdn" style="display:flex;align-items:center;padding:0 60px;width:100%"><span id="cdl" style="font-size:40px;font-weight:500;flex:1;white-space:nowrap;line-height:1.15">Začínáme v 9:30</span><span style="width:3px;height:76px;flex:none;background:#ffffff55;margin:0 36px"></span><span id="cdt" style="flex:none;font-family:MONT;font-size:98px;line-height:1;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap">00:00</span></div><div id="cds" style="display:none;width:100%;text-align:center;font-size:60px;font-weight:800;letter-spacing:-1.5px">Bohoslužba začíná</div></div>'
 CLK='<div class="a clock" id="clk"><div class="t" id="ct">9:00</div><div class="d" id="cdd"></div></div>'
-poster=lambda f:f'<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center"><img src="media/{f}" style="height:566px;border-radius:24px;display:block"></div>'
+poster=lambda f:f'<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:32px"><img src="media/{f}" style="max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;border-radius:24px;display:block"></div>'  # plakát vždy celý
 SL=[(PODC,14),(PROG,12),
  ('<div class="gc"><div class="grp"><div class="gt">Program na tento týden</div><div class="rows">'+"".join(prow(x) for x in prog[3:6])+'</div></div></div>',12),
  (AKCE,12),*[(poster(p),8) for p in json.load(open(R+'/data/posters.json'))],(EZP,12)]
@@ -110,10 +110,13 @@ function tick(){
  const w=wall(),sun=w.getUTCDay()===0,sec=w.getUTCHours()*3600+w.getUTCMinutes()*60+w.getUTCSeconds(),m=sec/60;
  $('ct').textContent=w.getUTCHours()+':'+String(w.getUTCMinutes()).padStart(2,'0');
  $('cdd').textContent=DN[w.getUTCDay()]+' '+w.getUTCDate()+'. '+(w.getUTCMonth()+1)+'.';
- const cdTime=sun&&m>=540&&m<570, cdStart=sun&&m>=570&&m<580, showCd=cdTime||cdStart;
+ const cdTime=!(sun&&m>=570), cdStart=sun&&m>=570&&m<580, showCd=cdTime||cdStart;  // odpočet od pondělí do neděle 9:30
  $('cd').style.display=showCd?'flex':'none';$('clk').style.display=showCd?'none':'block';
  $('cdn').style.display=cdTime?'flex':'none';$('cds').style.display=cdStart?'block':'none';
- if(cdTime){const r=570*60-sec;$('cdt').textContent=String(Math.floor(r/60)).padStart(2,'0')+':'+String(r%%60).padStart(2,'0')}
+ if(cdTime){const r=((7-w.getUTCDay())%%7)*86400+570*60-sec,dd=Math.floor(r/86400),hh=Math.floor(r%%86400/3600),mm=Math.floor(r%%3600/60),ss=r%%60,p=n=>String(n).padStart(2,'0');
+  $('cdl').innerHTML=dd>0?'Začínáme<br>v neděli v 9:30':hh>0?'Začínáme<br>v 9:30':'Začínáme v 9:30';
+  $('cdt').innerHTML=dd>0?`${dd}<span style="font-size:.6em;margin:0 .25em 0 .05em;opacity:.8">d</span>${p(hh)}:${p(mm)}`:hh>0?`${hh}:${p(mm)}:${p(ss)}`:`${p(mm)}:${p(ss)}`;
+  $('cdt').style.fontSize=dd>0?'84px':hh>0?'80px':'98px'}
  const welcome=sun&&m>=540&&m<630,b=welcome?VB:PB;if(b!==barS){$('bar').innerHTML=b;barS=b}
  const mode=Q.get('mode'),live=mode?mode==='live':(sun&&m>=575&&m<630),want=mode?mode==='live':(sun&&m>=560&&m<630);
  if(want&&!ytOn){$('yt').src=`https://www.youtube.com/embed/live_stream?channel=${CH}&autoplay=1&mute=1&controls=0&rel=0&playsinline=1`;ytOn=true}

@@ -27,7 +27,7 @@ qe=O.qr_svg(O.EZPRAVODAJ,"#111")
 S=[]
 for pg in O.paginate(prog): S.append((progrows(pg),10))
 S.append(("".join(f'<div class="r">{pl(d)}<span class="rt b">{H.escape(n)}</span></div>' for d,n in akce),9))
-S.append(('<div class="fl">'+''.join(f'<img src="media/{p}">' for p in json.load(open(R+'/data/posters.json')))+'</div>',10))
+for p in json.load(open(R+'/data/posters.json')): S.append((f'<div class="po"><img src="media/{p}"></div>',8))  # plakáty vždy po jednom, celé
 S.append((f'<div class="pc"><img id="pcov" src="media/podcast_cover.jpg"><div class="pcr"><div class="h2 pt">Kázání najdete i jako podcast</div><div class="et">{H.escape(pj["title"])}</div><div class="ew">{H.escape(pj["who"])}</div><div class="pctrl"><div class="play"><svg viewBox="0 0 24 24" width="40" height="40"><path fill="#fff" d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z"/></svg></div><div class="tw"><div class="track"><div class="fill" id="pfill"></div><div class="knob" id="pknob"></div></div><div class="tl"><span id="pel">0:00</span><span>{pj["dur"]//60}:{pj["dur"]%60:02d}</span></div></div></div><div class="plats">{plats}</div></div></div>',16))
 S.append(('<div class="h2">Rádi vás uvidíme i&nbsp;naživo</div><div class="ils">'+il('cal','Každou neděli v&nbsp;<b>9:30</b>')+il('pin','Lípa, tř. Svornosti 111/2a, Olomouc')+il('bus','Tramvaj 2 a 7 – Nádraží město · bus 16 – Svornosti')+'</div>',10))
 S.append((f'<div class="tr"><div class="trl"><div class="h2 sm">eZpravodaj BJB</div><div class="ils">'+il('cal','Zprávy z celé BJB e-mailem')+il('phone','Stačí naskenovat QR kód')+'</div></div><div class="qrs"><div class="qb"><div class="qq" style="width:260px;height:260px">'+qe+'</div></div></div></div>',12))
@@ -49,7 +49,7 @@ page=f'''<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>BJB �
 .rt{{font-size:52px;font-weight:600}}.rt.b{{font-size:80px;font-weight:800;letter-spacing:-1.5px}}.pr{{margin:14px 0}}.ps{{font-size:44px;font-weight:500;margin-top:2px}}
 .pc{{display:flex;align-items:center;gap:56px;text-align:left}}.pc img{{width:360px;height:360px;border-radius:30px}}.pc .h2{{font-size:88px}}.pc .p{{font-size:44px;max-width:1100px}}
 .plats{{display:flex;gap:40px;margin:24px 0 10px;font-size:46px;font-weight:700}}.plat{{display:flex;align-items:center;gap:12px}}
-.fl{{display:flex;gap:28px;align-items:center;justify-content:center;height:100%}}.fl img{{height:580px;width:auto;border-radius:20px;display:block}}
+.po{{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:28px}}.po img{{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;border-radius:20px;display:block}}
 #dots{{display:none!important;position:absolute;left:160px;top:892px;width:1600px;display:flex;justify-content:center;gap:12px}}#dots i{{width:12px;height:12px;border-radius:50%;background:{INK};opacity:.18;transition:opacity .4s}}#dots i.on{{opacity:.9}}
 #bar{{position:absolute;left:160px;top:244px;width:1600px;height:112px;border-radius:44px;background:{BG};color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 70px}}
 #bl{{font-size:50px;font-weight:500;opacity:.88}}#bn{{display:flex;align-items:center;height:112px}}
@@ -73,7 +73,7 @@ const wall=()=>Date.parse(fmt.format(Date.now()).replace(' ','T')+'Z')+off;
 const SL=[...document.querySelectorAll('.sl')], D=SL.map(s=>+s.dataset.d), LOOP=D.reduce((a,b)=>a+b,0);
 const dots=document.getElementById('dots'); SL.forEach(()=>dots.appendChild(document.createElement('i')));
 
-function fitAll(){{SL.forEach(s=>{{s.style.transform='none';const r=[...s.children].map(e=>e.getBoundingClientRect()).filter(b=>b.height>0);if(!r.length)return;const hh=Math.max(...r.map(b=>b.bottom))-Math.min(...r.map(b=>b.top));const k=st.getBoundingClientRect().width/1920;const av=636-2*56;const h0=hh/k;if(h0>av){{s.style.transformOrigin='50% 50%';s.style.transform='scale('+(av/h0).toFixed(4)+')'}}}})}}
+function fitAll(){{SL.forEach(s=>{{s.style.transform='none';if(s.querySelector('.po'))return;const r=[...s.children].map(e=>e.getBoundingClientRect()).filter(b=>b.height>0);if(!r.length)return;const hh=Math.max(...r.map(b=>b.bottom))-Math.min(...r.map(b=>b.top));const k=st.getBoundingClientRect().width/1920;const av=636-2*56;const h0=hh/k;if(h0>av){{s.style.transformOrigin='50% 50%';s.style.transform='scale('+(av/h0).toFixed(4)+')'}}}})}}
 const EPS={pj["dur"]};let shown=Date.now();const pfill=document.getElementById('pfill'),pknob=document.getElementById('pknob'),pel=document.getElementById('pel');
 function pl(){{const el=EPS*0.3+(Date.now()-shown)/1000, f=Math.min(1,el/EPS);if(pfill){{pfill.style.width=(f*100)+'%';pknob.style.left=(f*100)+'%';const z=Math.floor(el);pel.textContent=Math.floor(z/60)+':'+String(z%60).padStart(2,'0')}}requestAnimationFrame(pl)}}
 let cur=-1;

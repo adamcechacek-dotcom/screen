@@ -4,8 +4,8 @@ Statické stránky na GitHub Pages, generované každý týden v rámci přípra
 
 | Stránka | Generátor | Použití |
 |---|---|---|
-| `index.html` (`?screen=tv`) | `tools/gen_tv.py` | TV v předsálí: odpočet 9:00–9:30, stream 9:35–10:30, jinak lišta „Přejeme…“ + slidy |
-| `obs.html` (`?screen=obs`) | `tools/gen_obs.py` | OBS před streamem |
+| `index.html` (`?screen=tv`) | `tools/gen_tv.py` | TV v předsálí: od pondělí odpočet do neděle 9:30, v neděli 9:30–9:40 „Bohoslužba začíná“, pak hodiny; stream 9:35–10:30; plakáty vždy po jednom a celé |
+| `obs.html` (`?screen=obs`) | `tools/gen_obs.py` | OBS před streamem: od pondělí odpočet do neděle 9:30, v neděli po 9:30 „Brzy začínáme“; plakáty po jednom a celé |
 | `outro.html` | `tools/gen_outro.py` | smyčka po bohoslužbě |
 | `ztiseni.html` | `tools/ztiseni_gen.py` (+ `prayer.py`) | stálá stránka Ztišení na stream |
 

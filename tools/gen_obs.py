@@ -33,7 +33,7 @@ S=[
 ]
 for pg in O.paginate(prog): S.append((progrows(pg),10))
 S.append(("".join(f'<div class="r">{pl(d)}<span class="rt b">{H.escape(n)}</span></div>' for d,n in akce),9))
-S.append(('<div class="fl">'+''.join(f'<img src="media/{p}">' for p in json.load(open(R+'/data/posters.json')))+'</div>',10))
+for p in json.load(open(R+'/data/posters.json')): S.append((f'<div class="po"><img src="media/{p}"></div>',8))  # plakáty vždy po jednom, celé
 slides="".join(f'<div class="sl" data-d="{round(d*1.6)}">{h}</div>' for h,d in S)
 page=f'''<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>BJB – stream</title><link rel="stylesheet" href="fonts/fonts.css"><style>
 @font-face{{font-family:MONT;font-weight:700;src:url(fonts/montserrat_700.woff2) format("woff2")}}
@@ -52,12 +52,12 @@ page=f'''<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>BJB �
 .rt{{font-size:52px;font-weight:600}}.rt.b{{font-size:80px;font-weight:800;letter-spacing:-1.5px}}.pr{{margin:14px 0}}.ps{{font-size:44px;font-weight:500;margin-top:2px}}
 .pc{{display:flex;align-items:center;gap:56px;text-align:left}}.pc img{{width:360px;height:360px;border-radius:30px}}.pc .h2{{font-size:88px}}.pc .p{{font-size:44px;max-width:1100px}}
 .plats{{display:flex;gap:40px;margin:24px 0 10px;font-size:46px;font-weight:700}}.plat{{display:flex;align-items:center;gap:12px}}
-.fl{{display:flex;gap:28px;align-items:center;justify-content:center;height:100%}}.fl img{{height:580px;width:auto;border-radius:20px;display:block}}
+.po{{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:28px}}.po img{{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;border-radius:20px;display:block}}
 #dots{{display:none!important;position:absolute;left:160px;top:892px;width:1600px;display:flex;justify-content:center;gap:12px}}#dots i{{width:12px;height:12px;border-radius:50%;background:{INK};opacity:.18;transition:opacity .4s}}#dots i.on{{opacity:.9}}
 #bar{{position:absolute;left:160px;top:244px;width:1600px;height:112px;border-radius:44px;background:{BG};color:#fff;display:flex;align-items:center;justify-content:center;padding:0 70px}}#bl{{margin-right:44px}}#bn::before{{content:'';width:3px;height:68px;background:#ffffff55;margin-right:44px;flex:none}}
 #bl{{font-size:50px;font-weight:500;opacity:.88}}#bn{{display:flex;align-items:center;height:112px}}
 .t{{position:relative;display:inline-block;width:54px;height:112px;overflow:hidden;font-family:MONT,DMS,sans-serif;font-size:84px;font-weight:700;line-height:112px;text-align:center}}.t span{{position:absolute;left:0;right:0;top:0;line-height:112px}}
-.c{{font-family:MONT,DMS,sans-serif;font-size:76px;font-weight:700;line-height:100px;margin:0 2px;padding-bottom:6px}}
+.c{{font-family:MONT,DMS,sans-serif;font-size:76px;font-weight:700;line-height:100px;margin:0 2px;padding-bottom:6px}}.c.dd{{font-size:56px;margin:0 22px 0 4px;opacity:.8}}
 .dt{{display:flex;gap:16px}}.dt i{{width:18px;height:18px;border-radius:50%;background:#fff;animation:pu 1.2s infinite}}.dt i:nth-child(2){{animation-delay:.2s}}.dt i:nth-child(3){{animation-delay:.4s}}@keyframes pu{{0%,100%{{opacity:.25}}50%{{opacity:1}}}}
 .h1+.k{{margin:34px 0 0}}.pc{{gap:60px}}.pcr{{text-align:left;max-width:1000px}}.pcr .pt{{font-size:34px;font-weight:600;letter-spacing:0;opacity:.6;margin-bottom:16px}}.et{{font-size:64px;font-weight:800;letter-spacing:-1.5px;line-height:1.08}}.ew{{font-size:34px;font-weight:500;margin-top:6px;opacity:.75}}
 .pctrl{{display:flex;align-items:center;gap:26px;margin-top:26px}}.play{{width:84px;height:84px;border-radius:50%;background:{INK};display:flex;align-items:center;justify-content:center;flex:none}}.tw{{flex:1;padding-top:26px}}.track{{position:relative;height:9px;border-radius:5px;background:#d9d9d5}}.fill{{position:absolute;left:0;top:0;height:100%;background:{INK};border-radius:5px;width:30%}}.knob{{position:absolute;top:50%;left:30%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:{INK}}}.tl{{display:flex;justify-content:space-between;margin-top:10px;font-size:32px;font-weight:600;font-variant-numeric:tabular-nums}}
@@ -69,14 +69,15 @@ body.tv .trl .il{{font-size:38px}}body.tv .trl .p.cz{{font-size:28px;max-width:8
 const Q=new URLSearchParams(location.search), st=document.getElementById('st');
 function fit(){{const s=Math.min(innerWidth/1920,innerHeight/1080);st.style.transform=`translate(${{(innerWidth-1920*s)/2}}px,${{(innerHeight-1080*s)/2}}px) scale(${{s}})`}}addEventListener('resize',fit);fit();
 const fmt=new Intl.DateTimeFormat('sv-SE',{{timeZone:'Europe/Prague',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}});
-const TARGET=Date.parse('2026-12-06T09:30:00Z');
+// cíl = nejbližší neděle 9:30 (v neděli dnešní; po 9:30 do půlnoci „Brzy začínáme“, od pondělí odpočet do další neděle)
+function target(w){{const d=new Date(w);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()+(7-d.getUTCDay())%7,9,30)}}
 const off=Q.get('now')?Date.parse(Q.get('now')+'Z')-(Date.parse(fmt.format(Date.now()).replace(' ','T')+'Z')):0;
 const wall=()=>Date.parse(fmt.format(Date.now()).replace(' ','T')+'Z')+off;
 // slides
 const SL=[...document.querySelectorAll('.sl')], D=SL.map(s=>+s.dataset.d), LOOP=D.reduce((a,b)=>a+b,0);
 const dots=document.getElementById('dots'); SL.forEach(()=>dots.appendChild(document.createElement('i')));
 
-function fitAll(){{SL.forEach(s=>{{s.style.transform='none';const r=[...s.children].map(e=>e.getBoundingClientRect()).filter(b=>b.height>0);if(!r.length)return;const hh=Math.max(...r.map(b=>b.bottom))-Math.min(...r.map(b=>b.top));const k=st.getBoundingClientRect().width/1920;const av=636-2*56;const h0=hh/k;if(h0>av){{s.style.transformOrigin='50% 50%';s.style.transform='scale('+(av/h0).toFixed(4)+')'}}}})}}
+function fitAll(){{SL.forEach(s=>{{s.style.transform='none';if(s.querySelector('.po'))return;const r=[...s.children].map(e=>e.getBoundingClientRect()).filter(b=>b.height>0);if(!r.length)return;const hh=Math.max(...r.map(b=>b.bottom))-Math.min(...r.map(b=>b.top));const k=st.getBoundingClientRect().width/1920;const av=636-2*56;const h0=hh/k;if(h0>av){{s.style.transformOrigin='50% 50%';s.style.transform='scale('+(av/h0).toFixed(4)+')'}}}})}}
 const EPS={pj["dur"]};let shown=Date.now();const pfill=document.getElementById('pfill'),pknob=document.getElementById('pknob'),pel=document.getElementById('pel');
 function pl(){{const el=EPS*0.3+(Date.now()-shown)/1000, f=Math.min(1,el/EPS);if(pfill){{pfill.style.width=(f*100)+'%';pknob.style.left=(f*100)+'%';const z=Math.floor(el);pel.textContent=Math.floor(z/60)+':'+String(z%60).padStart(2,'0')}}requestAnimationFrame(pl)}}
 let cur=-1;
@@ -85,15 +86,15 @@ function show(i){{ if(i===cur)return; SL.forEach((s,k)=>{{ if(k===cur){{s.classL
  const s=SL[i]; s.classList.remove('out'); void s.offsetWidth; s.classList.add('on'); cur=i; if(i===2)shown=Date.now(); [...dots.children].forEach((d,k)=>d.classList.toggle('on',k===i));}}
 // countdown
 const bl=document.getElementById('bl'), bn=document.getElementById('bn'); let built='', tiles=[], prev='';
-const p2=n=>String(n).padStart(2,'0'), f=S=>{{const h=Math.floor(S/3600),m=Math.floor(S%3600/60),s=S%60;return h>0?`${{h}}:${{p2(m)}}:${{p2(s)}}`:`${{m}}:${{p2(s)}}`}};
-function setNum(txt){{ if(txt.length!==built.length){{bn.innerHTML='';tiles=[];[...txt].forEach(ch=>{{if(ch===':'){{const c=document.createElement('span');c.className='c';c.textContent=':';bn.appendChild(c);tiles.push(null)}}else{{const t=document.createElement('span');t.className='t';t.innerHTML='<span></span>';t.firstChild.textContent=ch;bn.appendChild(t);tiles.push(t)}}}});built=txt;return}}
+const p2=n=>String(n).padStart(2,'0'), f=S=>{{const dd=Math.floor(S/86400),h=Math.floor(S%86400/3600),m=Math.floor(S%3600/60),s=S%60;return dd>0?`${{dd}}d${{p2(h)}}:${{p2(m)}}:${{p2(s)}}`:h>0?`${{h}}:${{p2(m)}}:${{p2(s)}}`:`${{m}}:${{p2(s)}}`}};
+function setNum(txt){{ if(txt.length!==built.length){{bn.innerHTML='';tiles=[];[...txt].forEach(ch=>{{if(ch===':'||ch==='d'){{const c=document.createElement('span');c.className=ch==='d'?'c dd':'c';c.textContent=ch;bn.appendChild(c);tiles.push(null)}}else{{const t=document.createElement('span');t.className='t';t.innerHTML='<span></span>';t.firstChild.textContent=ch;bn.appendChild(t);tiles.push(t)}}}});built=txt;return}}
  [...txt].forEach((ch,i)=>{{const t=tiles[i]; if(!t)return; const old=t.lastChild; if(old.textContent===ch)return; const n=document.createElement('span'); n.textContent=ch; t.appendChild(n);
   n.animate([{{transform:'translateY(100%)',opacity:0}},{{transform:'none',opacity:1}}],{{duration:450,easing:'cubic-bezier(.16,1,.3,1)'}}); old.animate([{{transform:'none',opacity:1}},{{transform:'translateY(-100%)',opacity:0}}],{{duration:450,easing:'cubic-bezier(.16,1,.3,1)'}}).onfinish=()=>old.remove();}});built=txt;}}
 let soon=false;
-function tick(){{ const w=wall(), rem=Math.ceil((TARGET-w)/1000);
+function tick(){{ const w=wall(), rem=Math.ceil((target(w)-w)/1000);
  if(Q.get('slide'))show(+Q.get('slide')); else show(which(Math.floor(w/1000)));
  if(rem<=0){{ if(!soon){{soon=true;bl.textContent='Brzy začínáme';bn.innerHTML='<div class="dt"><i></i><i></i><i></i></div>';built='';tiles=[]}} }}
- else {{ soon=false; if(bl.textContent!=='Začínáme v 9:30')bl.textContent='Začínáme v 9:30'; setNum(f(rem)); }}
+ else {{ soon=false; const lb=rem>=86400?'Začínáme v neděli v 9:30':'Začínáme v 9:30'; if(bl.textContent!==lb)bl.textContent=lb; setNum(f(rem)); }}
  if(!Q.get('freeze'))setTimeout(tick,200); }}
 document.fonts.ready.then(()=>{{if(Q.get('tv')){{document.body.classList.add('tv');}}setTimeout(fitAll,100);pl();tick()}});
 </script></body></html>'''
