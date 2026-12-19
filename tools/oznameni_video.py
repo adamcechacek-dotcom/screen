@@ -441,7 +441,6 @@ WEB_JS = """<script>
   const fitPage=()=>{const s=Math.min(innerWidth/1920,innerHeight/1080);document.body.style.transform=`translate(${(innerWidth-1920*s)/2}px,${(innerHeight-1080*s)/2}px) scale(${s})`;};
   document.documentElement.style.background='#000'; document.body.style.transformOrigin='0 0'; addEventListener('resize',fitPage); fitPage();
   const q=new URLSearchParams(location.search); const T0=performance.now()-1000*(+q.get('t')||0);
-  window.AU_WAIT=true;
   document.fonts.ready.then(()=>{ let last=0;
     const fmt=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Prague',weekday:'short',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
     const wd=new Intl.DateTimeFormat('en-US',{timeZone:'Europe/Prague',weekday:'short'});
@@ -457,7 +456,7 @@ WEB_JS = """<script>
       const lt=((t%LOOP)+LOOP)%LOOP; document.body.classList.toggle('cdo', lt>=DUR[0]);   // pevná pilulka na všech scénách kromě Vítejte
     }
     (function f(now){ const t=(now-T0)/1000; render(t); cd(t);
-      const lt=((t%LOOP)+LOOP)%LOOP; if(window.AU_NEW && lt<last){ window.AU_GO(); return; } last=lt;  // nová verze až na konci smyčky
+      const lt=((t%LOOP)+LOOP)%LOOP; last=lt;  // nová verze až na konci smyčky
       requestAnimationFrame(f); })(performance.now()); });
 })();
 </script>"""

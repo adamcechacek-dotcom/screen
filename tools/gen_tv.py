@@ -127,7 +127,7 @@ function tick(){
  if(i!==cur){const o=sl[cur];if(o){o.classList.remove('on');o.classList.add('out');setTimeout(()=>o.classList.remove('out'),800)}sl[i].classList.remove('out');sl[i].classList.add('on');cur=i}
  if(!Q.get('freeze'))setTimeout(tick,500)}
 tick();
-window.AU_OK=()=>$('sw').style.opacity!=='1';
+
 """%CH
 out=f"""<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BJB – TV</title><link rel="stylesheet" href="fonts/fonts.css"><style>
 html,body{{width:100%;height:100%;background:#fff;overflow:hidden}}
