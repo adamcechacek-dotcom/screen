@@ -7,7 +7,7 @@ Statické stránky na GitHub Pages, generované každý týden v rámci přípra
 | `index.html` (`?screen=tv`) | `tools/gen_tv.py` | TV v předsálí: od pondělí odpočet do neděle 9:30, v neděli 9:30–9:40 „Bohoslužba začíná“, pak hodiny; stream 9:35–10:30; plakáty vždy po jednom a celé |
 | `obs.html` (`?screen=obs`) | `tools/gen_obs.py` | OBS před streamem: od pondělí odpočet do neděle 9:30, v neděli po 9:30 „Brzy začínáme“; plakáty po jednom a celé |
 | `outro.html` | `tools/gen_outro.py` | smyčka po bohoslužbě |
-| `oznameni_program_1–3.html`, `oznameni_akce.html` | `tools/gen_oznameni.py` (jen při změně vzhledu) | bílé snímky oznámení pro ProPresenter (web na celou obrazovku); data čtou živě z `data/program.json` a `data/akce.json` – rychlá oprava = upravit JSON a pushnout |
+| `oznameni_program_1–3.html`, `oznameni_akce.html` | `tools/gen_oznameni.py` (jen při změně vzhledu) | bílé snímky oznámení pro ProPresenter (web na celou obrazovku, vzhled jako původní JPG); data čtou živě z `data/program.json` a `data/akce.json` – rychlá oprava = upravit JSON a pushnout |
 | `ztiseni.html` | `tools/ztiseni_gen.py` (+ `prayer.py`) | stálá stránka Ztišení na stream |
 
 Týdenní vstupy (vše v repozitáři):

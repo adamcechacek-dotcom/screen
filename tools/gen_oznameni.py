@@ -1,4 +1,4 @@
-"""Bílé snímky oznámení pro ProPresenter jako webové stránky (program po 3 řádcích, akce).
+"""Bílé snímky oznámení pro ProPresenter jako webové stránky (program po 3 řádcích, akce) – vzhled jako původní JPG ze slidy.py.
 
 Stránky si data čtou až v prohlížeči z data/program.json a data/akce.json a každých 30 s je načtou znovu,
 takže rychlá oprava oznámení = upravit JSON v repozitáři (i přes web GitHubu) a pushnout; nic se negeneruje.
@@ -20,38 +20,41 @@ TPL = """<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{width:100%;height:100%;overflow:hidden;background:#fff}
 #st{position:absolute;left:0;top:0;width:1920px;height:1080px;background:#fff;color:INK;font-family:DMS,sans-serif;-webkit-font-smoothing:antialiased;transform-origin:0 0}
-.card{position:absolute;left:122.22px;top:122.22px;width:1675.56px;height:835.56px;border-radius:44px;background:#dcdcdc}
-.sym{position:absolute;right:80px;top:70px;width:96px;height:158.1px}
-.box{position:absolute;left:122.22px;top:122.22px;width:1675.56px;height:835.56px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:0 0 0 80px} #in{width:max-content}
-.hd{font-size:52px;font-weight:700;margin-bottom:50px}
-.g{display:grid;grid-template-columns:auto auto;column-gap:40px;row-gap:42px;align-items:start;justify-content:start}
-.pill{justify-self:stretch;text-align:center;background:INK;color:#fff;border-radius:999px;font-size:44px;font-weight:700;padding:6px 30px 10px;white-space:nowrap}
-.g.pr .pill{margin-top:14px}
-.tt{font-size:84px;font-weight:800;letter-spacing:-1.5px;line-height:1;white-space:nowrap}
-.ln{font-size:48px;line-height:1.25;margin-top:12px;white-space:nowrap}
-.g.ak{align-items:center;row-gap:36px} .g.ak .tt{font-size:72px}
-</style></head><body><div id="st"><div class="card"><svg class="sym" viewBox="0 0 240.3 395.7"><path fill="INK" fill-rule="evenodd" d="SYMBOL"/></svg></div><div class="box" id="box"></div></div>
+.t{position:absolute;white-space:pre-wrap}
+</style></head><body><div id="st"></div>
 <script>
-const KIND='%KIND%', PAGE=%PAGE%;
-const st=document.getElementById('st'), box=document.getElementById('box');
+// stejný vzhled jako původní bílé JPG ze slidy.py (program / akce), jen data se čtou živě z JSONu
+const KIND='%KIND%', PAGE=%PAGE%, COLR='INK', SYM='SYMBOL';
+const st=document.getElementById('st');
 function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);st.style.transform=`translate(${(innerWidth-1920*s)/2}px,${(innerHeight-1080*s)/2}px) scale(${s})`}
 addEventListener('resize',fit);fit();
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function T(text,left,top,width,fs,lh,weight=400,align='left',extra=''){const off=(fs*lh-fs*1.19)/2;
+  return `<div class="t" style="left:${left}px;top:${(top-off).toFixed(2)}px;width:${width}px;font-size:${fs}px;line-height:${(fs*lh).toFixed(3)}px;font-weight:${weight};text-align:${align};${extra}">${esc(text)}</div>`}
+const FOOT=()=>T('Oznámení',1169.9,991.6,627.9,29.3333,1.05,400,'right');
+const SYMB=`<svg style="position:absolute;left:1691.23px;top:122.22px;width:120.77px;height:${(120.77*395.7/240.3).toFixed(2)}px" viewBox="0 0 240.3 395.7"><path fill="${COLR}" fill-rule="evenodd" d="${SYM}"/></svg>`;
 function paginate(rows,per=3){const k=Math.max(1,Math.ceil(rows.length/per)),base=Math.floor(rows.length/k),extra=rows.length%k,out=[];let i=0;for(let p=0;p<k;p++){const n=base+(p<extra?1:0);out.push(rows.slice(i,i+n));i+=n}return out}
 function skupinky(r){if((r.lines||[]).some(x=>/skupink/i.test(x)))return {...r,day:'Individuálně',lines:r.lines.map(x=>/skupink/i.test(x)?'Biblické skupinky':x)};return r}
+function program(rows){let b=SYMB+FOOT(),T0=122.2;
+  for(const r0 of rows){const r={...r0,lines:(r0.lines||[]).flatMap(x=>x.split(' · '))};
+    const fs=Math.min(96,Math.floor(1120/(r.title.length*0.58))), tl=T0+114.4*fs/96;
+    b+=T(r.day,122.22,T0,478.4,96,1.05);
+    b+=T(r.title,638.63,T0+(96-fs)*0.5,1159.2,fs,1.05,700,'left','white-space:nowrap');
+    if(r.lines.length) b+=T(r.lines.join(String.fromCharCode(10)),638.63,tl,1159.2,42.6667,1.3);
+    T0+=114.4*fs/96+r.lines.length*55.5+70}
+  return b}
+function akce(list){let b=FOOT();const tops=[145.707,330.847,519.987,709.127];
+  list.slice(0,4).forEach(([d,n],i)=>{const t=tops[i]+(105.14-70*1.19)/2;b+=T(d,123.94,t,470,70,1.2,400,'left','white-space:nowrap');
+    const fs=n.length<=30?70:Math.floor(70*30/n.length);b+=T(n,616.8,t+(70-fs)/2,1258,fs,1.2,700,'left','white-space:nowrap')});
+  return b}
 let last='';
 async function load(){
   try{
     const data=await (await fetch(`data/${KIND}.json?`+Date.now(),{cache:'no-store'})).json();
     let html='';
-    if(KIND==='program'){
-      const pg=paginate(data.map(skupinky))[PAGE-1]||[];
-      if(pg.length) html='<div class="hd">Program na tento týden</div><div class="g pr">'+pg.map(r=>`<div class="pill">${esc(r.day)}</div><div><div class="tt">${esc(r.title)}</div>`+((r.lines||[]).length?`<div class="ln">${r.lines.flatMap(x=>x.split(' · ')).map(esc).join('<br>')}</div>`:'')+'</div>').join('')+'</div>';
-    } else {
-      html='<div class="hd">Co nás čeká</div><div class="g ak">'+data.slice(0,4).map(([d,n])=>`<div class="pill">${esc(d)}</div><div class="tt">${esc(n)}</div>`).join('')+'</div>';
-    }
-    if(html!==last){box.innerHTML=html?'<div id="in">'+html+'</div>':'';last=html;await document.fonts.ready;const n=document.getElementById('in');if(n){n.style.zoom=1;const k=st.getBoundingClientRect().width/1920,r=n.getBoundingClientRect(),w=r.width/k,h=r.height/k,z=Math.min(1,(1675.56-160)/w,(835.56-140)/h);n.style.zoom=z.toFixed(4)}}
-    document.querySelector('.card').style.visibility=html?'visible':'hidden';
+    if(KIND==='program'){const pg=paginate(data.map(skupinky))[PAGE-1]||[];if(pg.length)html=program(pg)}
+    else html=akce(data);
+    if(html!==last){st.innerHTML=html;last=html}
   }catch(e){}
 }
 load();setInterval(load,30000);
