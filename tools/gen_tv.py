@@ -24,7 +24,7 @@ CSS='''@font-face{font-family:MONT;font-weight:700;src:url(fonts/montserrat_700.
 .hd{left:0;right:0;text-align:center;font-weight:800;letter-spacing:-4px}
 .pillbar{background:#96284B;color:#fff;border-radius:999px;display:flex;align-items:center;justify-content:space-between;padding:0 54px;height:104px;left:510px;width:900px;top:412px}.pillbar .l{font-size:40px}.pillbar .n{font-family:MONT;font-size:76px}
 .card{left:90px;width:1740px;background:#ebebe8;border-radius:56px;display:flex;align-items:center;justify-content:center;padding:40px 70px;gap:60px}
-.pl{background:#111;color:#fff;border-radius:999px;font-weight:800;padding:2px 28px 6px;font-size:40px;white-space:nowrap}
+.pl{background:#8F244B;color:#fff;border-radius:999px;font-weight:800;padding:2px 28px 6px;font-size:40px;white-space:nowrap}
 .rw{display:flex;align-items:center;gap:30px;font-size:60px}.rw b{font-weight:800}
 .rows{display:flex;flex-direction:column;gap:38px;align-items:flex-start}
 .plat{display:inline-flex;align-items:center;gap:14px;font-weight:700;font-size:40px}
