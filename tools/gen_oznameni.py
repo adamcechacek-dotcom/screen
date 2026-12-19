@@ -28,8 +28,8 @@ b{font-weight:800}
 .agrid{display:grid;grid-template-columns:auto auto;column-gap:40px;row-gap:40px;align-items:center;text-align:left}
 .ad{display:block;text-align:center;font-size:58px;font-weight:800;color:#fff;background:#8F244B;border-radius:999px;padding:7px 32px 10px;white-space:nowrap}
 .an{font-size:92px;font-weight:800;letter-spacing:-2px;white-space:nowrap}
-.pill{display:flex;align-items:center;justify-content:center;gap:22px;margin-top:56px;padding:14px 40px 14px 14px;border-radius:999px;background:rgba(143,36,75,.55);font-size:50px;font-weight:500;white-space:nowrap}
-.ic{width:68px;height:68px;border-radius:50%;background:#8F244B;display:flex;align-items:center;justify-content:center;flex:none} .ic svg{display:block}
+.pill{display:flex;align-items:center;justify-content:center;gap:22px;margin-top:56px;padding:14px 40px 14px 14px;border-radius:999px;background:rgba(255,255,255,.16);font-size:50px;font-weight:500;white-space:nowrap}
+.ic{width:68px;height:68px;border-radius:50%;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;flex:none} .ic svg{display:block}
 </style></head><body><div id="st"><div class="scene"><div id="in"></div></div></div>
 <script>
 const KIND='%KIND%', PAGE=%PAGE%;
