@@ -18,7 +18,9 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000}
  background:radial-gradient(1100px 760px at 960px 560px,rgba(255,255,255,.05),rgba(255,255,255,0) 70%),#000}
 b{font-weight:800}
 .scene{position:absolute;inset:0;padding:56px 70px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-#in{display:flex;flex-direction:column;align-items:center}
+#in{display:flex;flex-direction:column;align-items:center;opacity:0}
+#in.show{animation:zin .65s cubic-bezier(.16,1,.3,1) both}
+@keyframes zin{from{opacity:0;transform:scale(.82)}to{opacity:1;transform:none}}
 .pgrid{display:grid;grid-template-columns:auto auto;column-gap:44px;row-gap:46px;align-items:start;text-align:left}
 .pdc{justify-self:stretch;margin-top:30px} .pday{display:block;text-align:center;font-size:58px;font-weight:800;color:#000;background:#fff;border-radius:999px;padding:8px 36px 10px;white-space:nowrap} .pday.sm{font-size:38px;padding:17px 30px 19px}
 .ptitle{font-size:138px;font-weight:800;letter-spacing:-3px;line-height:1;white-space:nowrap}
@@ -53,10 +55,12 @@ async function load(){
       html='<div class="agrid">'+data.slice(0,4).map(([d,n])=>`<div class="ad">${esc(d)}</div><div class="an">${nb(n)}</div>`).join('')+'</div>'
         +'<div class="pill"><span class="ic">INFO</span><span>Všechny plánované akce najdete na webu v&nbsp;sekci <b>Pro členy</b></span></div>';
     }
-    if(html!==last){box.innerHTML=html;last=html;await document.fonts.ready;
+    if(html!==last){const first=!last; box.classList.remove('show'); box.innerHTML=html;last=html;await document.fonts.ready;
       box.style.zoom=1;const p=box.querySelector('.pill'),g=box.firstElementChild;
       if(p&&g){p.style.zoom=1;p.style.zoom=(g.getBoundingClientRect().width/p.getBoundingClientRect().width).toFixed(4)}   // poznámka v šířce bloku
-      const k=st.getBoundingClientRect().width/1920,r=box.getBoundingClientRect(),z=Math.min(1,1780/(r.width/k),968/(r.height/k));box.style.zoom=z.toFixed(4)}
+      const k=st.getBoundingClientRect().width/1920,r=box.getBoundingClientRect(),z=Math.min(1,1780/(r.width/k),968/(r.height/k));box.style.zoom=z.toFixed(4);
+      await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));   // až je vše spočítané a vykreslené
+      void box.offsetWidth; box.classList.add('show')}
   }catch(e){}
 }
 load();setInterval(load,30000);
