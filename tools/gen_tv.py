@@ -73,7 +73,7 @@ def _cd(cd):
 
 def _unused(cd,clock,bar,left):
     c=cdhtml(cd)
-    side=f'<div class="a side"><div class="t">Live English interpretation every Sunday</div><div style="display:flex;flex-direction:column;gap:14px"><div class="il">{ic(HEAD)}Borrow a headset at the venue</div><div class="il">{ic(PH)}<span>or use the free <b style="font-weight:800">Hear BJB</b> app</span></div></div><div class="qrs"><div class="qb"><div class="qq">{qa}</div>Android</div><div class="qb"><div class="qq">{qi}</div>iPhone</div></div></div>'
+    side=f'<div class="a side"><div class="t">Live English interpretation every Sunday</div><div style="display:flex;flex-direction:column;gap:14px"><div class="il">{ic(HEAD)}Borrow a headset at the venue</div><div class="il">{ic(PH)}<span>or use the <b style="font-weight:800">Tlumo</b> app</span></div></div><div class="qrs"><div class="qb"><div class="qq">{qa}</div>Android</div><div class="qb"><div class="qq">{qi}</div>iPhone</div></div></div>'
     return f'<!doctype html><meta charset=utf-8><link rel=stylesheet href=fonts/fonts.css><style>{CSS}</style><body><div class="a lg" style="left:90px;top:60px;width:410px">{logo}</div>{c}<div class="a clock"><div class="t">{clock}</div><div class="d">Neděle 6. 12.</div></div><div class="a rb">{bar}</div><div class="a g16">{left}</div>{side}'
 VB='Vítejte na bohoslužbě<span class="en">·&nbsp; Welcome to the service</span>';PB='Přejeme vám požehnanou neděli<span class="en">·&nbsp; We wish you a blessed Sunday</span>'
 PODC=f'<div class="gc"><img class="pcv" src="media/podcast_cover.jpg"><div class="pcr"><div class="gt" style="font-size:32px;font-weight:600;opacity:.6;margin-bottom:12px">Kázání najdete i jako podcast</div><div class="et">{H.escape(pj["title"])}</div><div class="ew">{H.escape(pj["who"])}</div><div class="ctl" style="margin:22px 0 20px"><div class="pl2"><svg viewBox="0 0 24 24" width="30" height="30"><path fill="#fff" d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z"/></svg></div><div class="trk"><i></i></div></div><div class="pls">{plats}</div></div></div>{dots(7,0)}'
@@ -91,7 +91,7 @@ SL=[(PODC,14),(PROG,12),
 if len(prog)<=3: SL.pop(2)
 SLH="".join(f'<div class="sl" data-d="{d}">{h_}</div>' for h_,d in SL)
 CH='UCaViZXLY5VTA3xeay6YnPwA'
-side=f'<div class="a side"><div class="t">Live English interpretation every Sunday</div><div style="display:flex;flex-direction:column;gap:14px"><div class="il">{ic(HEAD)}Borrow a headset at the venue</div><div class="il">{ic(PH)}<span>or use the free <b style="font-weight:800">Hear BJB</b> app</span></div></div><div class="qrs"><div class="qb"><div class="qq">{qa}</div>Android</div><div class="qb"><div class="qq">{qi}</div>iPhone</div></div></div>'
+side=f'<div class="a side"><div class="t">Live English interpretation every Sunday</div><div style="display:flex;flex-direction:column;gap:14px"><div class="il">{ic(HEAD)}Borrow a headset at the venue</div><div class="il">{ic(PH)}<span>or use the <b style="font-weight:800">Tlumo</b> app</span></div></div><div class="qrs"><div class="qb"><div class="qq">{qa}</div>Android</div><div class="qb"><div class="qq">{qi}</div>iPhone</div></div></div>'
 JS=r"""
 const CH='%s',Q=new URLSearchParams(location.search);
 const fmt=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Prague',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
