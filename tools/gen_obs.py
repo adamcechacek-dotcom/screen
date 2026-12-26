@@ -13,7 +13,7 @@ pj=json.load(open(R+'/media/podcast.json'))
 prog=json.load(open(R+'/data/program.json')); akce=json.load(open(R+'/data/akce.json'))
 import re
 ZR=' style="text-decoration:line-through;text-decoration-thickness:.07em"'  # zrušený program: přeškrtnutý název + „Není“
-def zr(x): return any(re.match(r"(není|nekoná se)\b", l, re.I) for l in x.get("lines") or [])
+def zr(x): return any(re.match(r"(není|nejsou|nekoná se)\b", l, re.I) for l in x.get("lines") or [])
 def progrows(rs): return "".join(f'<div class="pr"><div class="r">{pl(x["day"])}<span class="rt b"{ZR if zr(x) else ""}>{H.escape(x["title"])}</span></div>'+(f'<div class="ps">{H.escape(" · ".join(x["lines"]))}</div>' if x["lines"] else '')+'</div>' for x in rs)
 def ic(d,sz=92): return f'<span class="ic"><svg viewBox="0 0 24 24" width="{sz*0.58:.0f}" height="{sz*0.58:.0f}" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">{d}</svg></span>'
 I=dict(

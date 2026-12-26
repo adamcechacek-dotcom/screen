@@ -43,7 +43,7 @@ const NBSP=String.fromCharCode(160);
 const nb=t=>esc(t).replace(/(\\s)([kvszouaiKVSZOUAI]) /g,(m,a,b)=>a+b+NBSP);   // jednopísmenné předložky nezůstanou na konci řádku
 function paginate(rows,per=3){const k=Math.max(1,Math.ceil(rows.length/per)),base=Math.floor(rows.length/k),extra=rows.length%k,out=[];let i=0;for(let p=0;p<k;p++){const n=base+(p<extra?1:0);out.push(rows.slice(i,i+n));i+=n}return out}
 // Biblické skupinky: nadpis „Biblické skupinky“, den „Individuálně“, bez data a času
-function zr(r){return (r.lines||[]).some(l=>/^(není|nekoná se)/i.test(l))}
+function zr(r){return (r.lines||[]).some(l=>/^(není|nejsou|nekoná se)/i.test(l))}
 function skupinky(r){const ls=r.lines||[];if(/skupink/i.test(r.title)||ls.some(x=>/skupink/i.test(x)))return {day:'Individuálně',title:'Biblické skupinky',lines:[]};return r}
 let last='';
 async function load(){

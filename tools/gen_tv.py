@@ -15,7 +15,7 @@ qe=O.qr_svg(O.EZPRAVODAJ,"#111")
 pill=lambda t:f'<span class="pl">{H.escape(t)}</span>'
 import re
 ZR=' style="text-decoration:line-through;text-decoration-thickness:.07em"'  # zrušený program: přeškrtnutý název + „Není“
-def zr(x): return any(re.match(r"(není|nekoná se)\b", l, re.I) for l in x.get("lines") or [])
+def zr(x): return any(re.match(r"(není|nejsou|nekoná se)\b", l, re.I) for l in x.get("lines") or [])
 def prow(x):
     sub=" · ".join(x["lines"]) if x.get("lines") else ""
     return f'<div class="rw">{pill(x["day"])}<div><b{ZR if zr(x) else ""}>{H.escape(x["title"])}</b>'+(f'<div class="sub">{H.escape(sub)}</div>' if sub else '')+'</div></div>'

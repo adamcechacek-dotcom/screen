@@ -130,13 +130,13 @@ def week_program(sunday, kotva=None):
         parts = sorted(r["_parts"], key=lambda p: p[0])
         canc = [p for p in parts if p[2]]
         if canc and len(canc) == len(parts):
-            r["lines"] = ["Není"]; r["_cancelled"] = "nekoná se"
+            r["lines"] = [neni(r["title"])]; r["_cancelled"] = "nekoná se"
         else:
-            r["lines"] = SUB.get(r["title"], []) + [l for p in parts for l in ([p[1] + " – není"] if p[2] else p[1].split("\n")) if l]
+            r["lines"] = SUB.get(r["title"], []) + [l for p in parts for l in ([p[1] + " – " + neni(r["title"]).lower()] if p[2] else p[1].split("\n")) if l]
     # jednorázové akce: ke skupině, kam patří, jinak samostatný řádek
     for title, o, timed, end, canc in oneoffs:
         if canc:
-            row(title, o.weekday(), title, o.hour * 60 + o.minute)["lines"] = ["Není"]; continue
+            row(title, o.weekday(), title, o.hour * 60 + o.minute)["lines"] = [neni(title)]; continue
         g = next((grp for kws, grp in GROUPS if any(k in title.lower() for k in kws)), None)
         when = fmt_d(o.date(), end) + (f" od {hm(o)}" if timed and end == o.date() else "")
         if g:
@@ -158,9 +158,13 @@ def skupinky(rows):
             r["day"], r["title"], r["lines"] = "Individuálně", "Biblické skupinky", []
     return rows
 
+def neni(title):
+    """Text zrušeného programu ve správném čísle: Kotva „Není“, Skauti „Nejsou“."""
+    return "Nejsou" if re.search(r"skaut|světlušk|vlčat|modlitby|skupinky", title, re.I) else "Není"
+
 def zruseno(r):
     """Zrušený program: název se přeškrtne a pod ním je „Není“."""
-    return any(re.match(r"(není|nekoná se)\b", l, re.I) for l in r.get("lines") or [])
+    return any(re.match(r"(není|nejsou|nekoná se)\b", l, re.I) for l in r.get("lines") or [])
 
 def paginate(rows, per=3):
     import math
