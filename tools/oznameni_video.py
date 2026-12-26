@@ -73,6 +73,7 @@ REGULAR = {  # název na webu -> (skupina/řádek, pořadí na řádku, text ř�
 }
 SKIP = {"Nedělní bohoslužba", "English & Bible studies"}  # do oznámení nepatří
 SUB = {"Fusion": ["Pop-rockový pěvecký sbor"]}
+NOTE = {"Kotva": "setkání pro mladé lidi 20+"}  # menší netučný text vedle názvu
 MODLITBY = ["Od 9:00 v alfa-beta", "Od 19:00 online (Whatsapp)"]
 
 def fmt_d(a, b=None):
@@ -120,7 +121,7 @@ def week_program(sunday, kotva=None):
             r = row(g, o.weekday(), g, o.hour * 60 + o.minute)
             r["_parts"].append((pos, tpl.format(t=hm(o)) if tpl else (f"Od {hm(o)}" if timed else ""), canc, o))
         else:
-            oneoffs.append((title.split(" – setkání")[0], o, timed, end, canc))
+            oneoffs.append((title, o, timed, end, canc))
     # Kotva a Modlitby (na webu nejsou)
     if kotva if kotva is not None else is_kotva(sunday):
         r = row("Kotva", 1, "Kotva", -1); r["_parts"].append((0, "Od 17:30", None, None))
@@ -135,6 +136,8 @@ def week_program(sunday, kotva=None):
             r["lines"] = SUB.get(r["title"], []) + [l for p in parts for l in ([p[1] + " – " + neni(r["title"]).lower()] if p[2] else p[1].split("\n")) if l]
     # jednorázové akce: ke skupině, kam patří, jinak samostatný řádek
     for title, o, timed, end, canc in oneoffs:
+        if title.startswith("Kotva"):  # jeden řádek: tučně jen „Kotva“, popis (note) menším netučným písmem vedle
+            row("Kotva", o.weekday(), "Kotva", -1)["lines"] = [neni("Kotva") if canc else f"Od {hm(o)}"]; continue
         if canc:
             row(title, o.weekday(), title, o.hour * 60 + o.minute)["lines"] = [neni(title)]; continue
         g = next((grp for kws, grp in GROUPS if any(k in title.lower() for k in kws)), None)
@@ -148,7 +151,7 @@ def week_program(sunday, kotva=None):
             r = row(title, max(0, (o.date() - mon).days) if o.date() >= mon else 0, title, o.hour * 60 + o.minute)
             r["lines"] = [when if not timed or end != o.date() else f"{fmt_d(o.date())} od {hm(o)}"]
     out = sorted(rows.values(), key=lambda r: r["_k"])
-    return skupinky([{"day": r["day"], "title": r["title"], "lines": r["lines"]} for r in out])
+    return skupinky([{"day": r["day"], "title": r["title"], **({"note": NOTE[r["title"]]} if r["title"] in NOTE else {}), "lines": r["lines"]} for r in out])
 
 def skupinky(rows):
     """Biblické skupinky: nadpis „Biblické skupinky“, den „Individuálně“, bez data a času
@@ -287,7 +290,7 @@ def build(sunday, rows, akce, ending, imgs=None):
     for pi, page in enumerate(paginate(rows)):
         items = '<div class="pgrid fit">' + "".join(
             E(f'<span class="pday{" sm" if len(r["day"]) > 8 else ""}">{H.escape(r["day"])}</span>', i * 2, "left", "pdc")
-            + E(f'<div class="ptitle{" zr" if zruseno(r) else ""}">{H.escape(r["title"])}</div>' + (f'<div class="plines">{"<br>".join(nb(y) for x in r["lines"] for y in x.split(" · "))}</div>' if r["lines"] else ""), i * 2 + 1, "up", "ptc")
+            + E(('<div class="ptr">' if r.get("note") else "") + f'<div class="ptitle{" zr" if zruseno(r) else ""}"{" style=font-size:112px;white-space:nowrap" if zruseno(r) and len(r["title"]) > 18 else ""}>{H.escape(r["title"])}</div>' + (f'<span class="pnote">{H.escape(r["note"])}</span></div>' if r.get("note") else "") + (f'<div class="plines">{"<br>".join(nb(y) for x in r["lines"] for y in x.split(" · "))}</div>' if r["lines"] else ""), i * 2 + 1, "up", "ptc")
             for i, r in enumerate(page)) + "</div>"
         scenes.append(("prog", f"program_{pi+1}", items, 9 if len(page) < 3 else 10))
     if akce:
@@ -342,6 +345,7 @@ body.cd .scene:not([data-kind="welcome"]) .poster{{max-height:1060px}}
 .phead{{display:flex;align-items:center;gap:36px;white-space:nowrap}}
 .pday{{font-size:58px;font-weight:800;color:#000;background:#fff;border-radius:999px;padding:8px 36px 10px}} .pday.sm{{font-size:38px;padding:17px 30px 19px}}
 .ptitle{{font-size:138px;font-weight:800;letter-spacing:-3px;line-height:1.08}}
+.ptr{{display:flex;align-items:baseline;gap:34px}}.pnote{{font-size:62px;font-weight:500;white-space:nowrap}}
 .zr{{position:relative;width:fit-content;text-decoration:none}}.zr::after{{content:"";position:absolute;left:-.04em;right:-.04em;top:calc(50% + .03em);height:.07em;background:currentColor;box-shadow:0 0 0 .045em #000}}
 .plines{{font-size:70px;font-weight:500;line-height:1.2;margin-top:6px;white-space:nowrap}}
 .arow{{display:flex;align-items:center;gap:36px;margin:24px 0;white-space:nowrap}}

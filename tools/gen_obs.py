@@ -14,8 +14,9 @@ prog=json.load(open(R+'/data/program.json')); akce=json.load(open(R+'/data/akce.
 import re
 ZR=' style="position:relative;display:inline-block;width:fit-content"'
 ZL='<i style="position:absolute;left:-.04em;right:-.04em;top:calc(50% + .03em);height:.07em;background:currentColor;box-shadow:0 0 0 .045em #ebebe8"></i>'  # zrušený program: přeškrtnutý název + „Není“
+def nt(x): return (f'<span style="font-size:42px;font-weight:500;letter-spacing:0;margin-left:0;white-space:nowrap">{H.escape(x["note"])}</span>' if x.get("note") else "")  # popis vedle názvu (Kotva)
 def zr(x): return any(re.match(r"(není|nejsou|nekoná se)\b", l, re.I) for l in x.get("lines") or [])
-def progrows(rs): return "".join(f'<div class="pr"><div class="r">{pl(x["day"])}<span class="rt b"{ZR if zr(x) else ""}>{H.escape(x["title"])}{ZL if zr(x) else ""}</span></div>'+(f'<div class="ps">{H.escape(" · ".join(x["lines"]))}</div>' if x["lines"] else '')+'</div>' for x in rs)
+def progrows(rs): return "".join(f'<div class="pr"><div class="r">{pl(x["day"])}<span class="rt b"{ZR if zr(x) else ""}>{H.escape(x["title"])}{ZL if zr(x) else ""}</span>{nt(x)}</div>'+(f'<div class="ps">{H.escape(" · ".join(x["lines"]))}</div>' if x["lines"] else '')+'</div>' for x in rs)
 def ic(d,sz=92): return f'<span class="ic"><svg viewBox="0 0 24 24" width="{sz*0.58:.0f}" height="{sz*0.58:.0f}" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">{d}</svg></span>'
 I=dict(
  live='<circle cx="12" cy="12" r="2.4" fill="#fff" stroke="none"/><path d="M8.2 8.2a5.4 5.4 0 0 0 0 7.6M15.8 8.2a5.4 5.4 0 0 1 0 7.6M5.4 5.4a9.3 9.3 0 0 0 0 13.2M18.6 5.4a9.3 9.3 0 0 1 0 13.2"/>',

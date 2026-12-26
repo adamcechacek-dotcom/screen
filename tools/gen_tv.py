@@ -16,10 +16,11 @@ pill=lambda t:f'<span class="pl">{H.escape(t)}</span>'
 import re
 ZR=' style="position:relative;display:inline-block;width:fit-content"'
 ZL='<i style="position:absolute;left:-.04em;right:-.04em;top:calc(50% + .03em);height:.07em;background:currentColor;box-shadow:0 0 0 .045em #ebebeb"></i>'  # zrušený program: přeškrtnutý název + „Není“
+def nt(x): return (f'<span style="font-size:.8em;font-weight:500;letter-spacing:0;margin-left:.45em;white-space:nowrap">{H.escape(x["note"])}</span>' if x.get("note") else "")  # popis vedle názvu (Kotva)
 def zr(x): return any(re.match(r"(není|nejsou|nekoná se)\b", l, re.I) for l in x.get("lines") or [])
 def prow(x):
     sub=" · ".join(x["lines"]) if x.get("lines") else ""
-    return f'<div class="rw">{pill(x["day"])}<div><b{ZR if zr(x) else ""}>{H.escape(x["title"])}{ZL if zr(x) else ""}</b>'+(f'<div class="sub">{H.escape(sub)}</div>' if sub else '')+'</div></div>'
+    return f'<div class="rw">{pill(x["day"])}<div><b{ZR if zr(x) else ""}>{H.escape(x["title"])}{ZL if zr(x) else ""}</b>{nt(x)}'+(f'<div class="sub">{H.escape(sub)}</div>' if sub else '')+'</div></div>'
 
 CSS='''@font-face{font-family:MONT;font-weight:700;src:url(fonts/montserrat_700.woff2)}
 *{box-sizing:border-box;margin:0;padding:0}body{width:1920px;height:1080px;background:#fff;color:#111;font-family:DMS,sans-serif;position:relative;overflow:hidden;-webkit-font-smoothing:antialiased}
