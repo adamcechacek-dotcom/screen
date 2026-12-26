@@ -15,7 +15,7 @@ qe=O.qr_svg(O.EZPRAVODAJ,"#111")
 pill=lambda t:f'<span class="pl">{H.escape(t)}</span>'
 import re
 ZR=' style="position:relative;display:inline-block;width:fit-content"'
-ZL='<i style="position:absolute;left:-.04em;right:-.04em;top:calc(50% + .03em);height:.07em;background:currentColor;box-shadow:0 0 0 .045em #ebebeb"></i>'  # zrušený program: přeškrtnutý název + „Není“
+ZL='<i style="position:absolute;left:-.04em;right:-.04em;top:calc(50% + .042em);height:.045em;background:currentColor;box-shadow:0 0 0 .026em #ebebeb"></i>'  # zrušený program: přeškrtnutý název + „Není“
 def nt(x): return (f'<span style="font-size:.95em;font-weight:500;letter-spacing:0;margin-left:.45em;white-space:nowrap">{H.escape(x["note"])}</span>' if x.get("note") else "")  # popis vedle názvu (Kotva)
 def zr(x): return any(re.match(r"(není|nejsou|nekoná se)\b", l, re.I) for l in x.get("lines") or [])
 def prow(x):

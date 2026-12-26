@@ -13,7 +13,7 @@ pj=json.load(open(R+'/media/podcast.json'))
 prog=json.load(open(R+'/data/program.json')); akce=json.load(open(R+'/data/akce.json'))
 import re
 ZR=' style="position:relative;display:inline-block;width:fit-content"'
-ZL='<i style="position:absolute;left:-.04em;right:-.04em;top:calc(50% + .03em);height:.07em;background:currentColor;box-shadow:0 0 0 .045em #ebebe8"></i>'  # zrušený program: přeškrtnutý název + „Není“
+ZL='<i style="position:absolute;left:-.04em;right:-.04em;top:calc(50% + .042em);height:.045em;background:currentColor;box-shadow:0 0 0 .026em #ebebe8"></i>'  # zrušený program: přeškrtnutý název + „Není“
 def nt(x): return (f'<span style="font-size:60px;font-weight:500;letter-spacing:-.5px;margin-left:0;white-space:nowrap">{H.escape(x["note"])}</span>' if x.get("note") else "")  # popis vedle názvu (Kotva)
 def zr(x): return any(re.match(r"(není|nejsou|nekoná se)\b", l, re.I) for l in x.get("lines") or [])
 def progrows(rs): return "".join(f'<div class="pr"><div class="r">{pl(x["day"])}<span class="rt b"{ZR if zr(x) else ""}>{H.escape(x["title"])}{ZL if zr(x) else ""}</span>{nt(x)}</div>'+(f'<div class="ps">{H.escape(" · ".join(x["lines"]))}</div>' if x["lines"] else '')+'</div>' for x in rs)
