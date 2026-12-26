@@ -11,7 +11,10 @@ plats="".join(f'<span class="plat">{O.picon(n,c,50,i)}{t}</span>' for i,(n,c,t) 
 qa=O.qr_svg("https://play.google.com/store/apps/details?id=net.bjbol.hear","#111"); qi=O.qr_svg("https://apps.apple.com/app/id6761297603","#111")
 pj=json.load(open(R+'/media/podcast.json'))
 prog=json.load(open(R+'/data/program.json')); akce=json.load(open(R+'/data/akce.json'))
-def progrows(rs): return "".join(f'<div class="pr"><div class="r">{pl(x["day"])}<span class="rt b">{H.escape(x["title"])}</span></div>'+(f'<div class="ps">{H.escape(" · ".join(x["lines"]))}</div>' if x["lines"] else '')+'</div>' for x in rs)
+import re
+ZR=' style="text-decoration:line-through;text-decoration-thickness:.07em"'  # zrušený program: přeškrtnutý název + „Není“
+def zr(x): return any(re.match(r"(není|nekoná se)\b", l, re.I) for l in x.get("lines") or [])
+def progrows(rs): return "".join(f'<div class="pr"><div class="r">{pl(x["day"])}<span class="rt b"{ZR if zr(x) else ""}>{H.escape(x["title"])}</span></div>'+(f'<div class="ps">{H.escape(" · ".join(x["lines"]))}</div>' if x["lines"] else '')+'</div>' for x in rs)
 def ic(d,sz=92): return f'<span class="ic"><svg viewBox="0 0 24 24" width="{sz*0.58:.0f}" height="{sz*0.58:.0f}" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">{d}</svg></span>'
 I=dict(
  live='<circle cx="12" cy="12" r="2.4" fill="#fff" stroke="none"/><path d="M8.2 8.2a5.4 5.4 0 0 0 0 7.6M15.8 8.2a5.4 5.4 0 0 1 0 7.6M5.4 5.4a9.3 9.3 0 0 0 0 13.2M18.6 5.4a9.3 9.3 0 0 1 0 13.2"/>',

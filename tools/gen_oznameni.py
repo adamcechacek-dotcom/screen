@@ -25,6 +25,7 @@ b{font-weight:800}
 .pgrid{display:grid;grid-template-columns:auto auto;column-gap:44px;row-gap:46px;align-items:start;text-align:left}
 .pdc{justify-self:stretch;margin-top:30px} .pday{display:block;text-align:center;font-size:58px;font-weight:800;color:#fff;background:#8F244B;border-radius:999px;padding:8px 36px 10px;white-space:nowrap} .pday.sm{font-size:38px;padding:17px 30px 19px}
 .ptitle{font-size:138px;font-weight:800;letter-spacing:-3px;line-height:1;white-space:nowrap}
+.zr{text-decoration:line-through;text-decoration-thickness:.07em}
 .plines{font-size:70px;font-weight:500;line-height:1.2;margin-top:10px;white-space:nowrap}
 .agrid{display:grid;grid-template-columns:auto auto;column-gap:40px;row-gap:40px;align-items:center;text-align:left}
 .ad{display:block;text-align:center;font-size:58px;font-weight:800;color:#fff;background:#8F244B;border-radius:999px;padding:7px 32px 10px;white-space:nowrap}
@@ -42,6 +43,7 @@ const NBSP=String.fromCharCode(160);
 const nb=t=>esc(t).replace(/(\\s)([kvszouaiKVSZOUAI]) /g,(m,a,b)=>a+b+NBSP);   // jednopísmenné předložky nezůstanou na konci řádku
 function paginate(rows,per=3){const k=Math.max(1,Math.ceil(rows.length/per)),base=Math.floor(rows.length/k),extra=rows.length%k,out=[];let i=0;for(let p=0;p<k;p++){const n=base+(p<extra?1:0);out.push(rows.slice(i,i+n));i+=n}return out}
 // Biblické skupinky: nadpis „Biblické skupinky“, den „Individuálně“, bez data a času
+function zr(r){return (r.lines||[]).some(l=>/^(není|nekoná se)/i.test(l))}
 function skupinky(r){const ls=r.lines||[];if(/skupink/i.test(r.title)||ls.some(x=>/skupink/i.test(x)))return {day:'Individuálně',title:'Biblické skupinky',lines:[]};return r}
 let last='';
 async function load(){
@@ -50,7 +52,7 @@ async function load(){
     let html='';
     if(KIND==='program'){
       const pg=paginate(data.map(skupinky))[PAGE-1]||[];
-      if(pg.length) html='<div class="pgrid">'+pg.map(r=>`<div class="pdc"><span class="pday${r.day.length>8?' sm':''}">${esc(r.day)}</span></div><div><div class="ptitle">${esc(r.title)}</div>`
+      if(pg.length) html='<div class="pgrid">'+pg.map(r=>`<div class="pdc"><span class="pday${r.day.length>8?' sm':''}">${esc(r.day)}</span></div><div><div class="ptitle${zr(r)?' zr':''}">${esc(r.title)}</div>`
         +((r.lines||[]).length?`<div class="plines">${r.lines.flatMap(x=>x.split(' · ')).map(nb).join('<br>')}</div>`:'')+'</div>').join('')+'</div>';
     } else if(data.length){
       html='<div class="agrid">'+data.slice(0,4).map(([d,n])=>`<div class="ad">${esc(d)}</div><div class="an">${nb(n)}</div>`).join('')+'</div>'

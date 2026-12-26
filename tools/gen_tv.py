@@ -13,9 +13,12 @@ plats="".join(f'<span class="plat">{lg(k,c,56)}{t}</span>' for k,c,t in [("sp","
 qa=O.qr_svg("https://play.google.com/store/apps/details?id=net.bjbol.hear","#111");qi=O.qr_svg("https://apps.apple.com/app/id6761297603","#111")
 qe=O.qr_svg(O.EZPRAVODAJ,"#111")
 pill=lambda t:f'<span class="pl">{H.escape(t)}</span>'
+import re
+ZR=' style="text-decoration:line-through;text-decoration-thickness:.07em"'  # zrušený program: přeškrtnutý název + „Není“
+def zr(x): return any(re.match(r"(není|nekoná se)\b", l, re.I) for l in x.get("lines") or [])
 def prow(x):
     sub=" · ".join(x["lines"]) if x.get("lines") else ""
-    return f'<div class="rw">{pill(x["day"])}<div><b>{H.escape(x["title"])}</b>'+(f'<div class="sub">{H.escape(sub)}</div>' if sub else '')+'</div></div>'
+    return f'<div class="rw">{pill(x["day"])}<div><b{ZR if zr(x) else ""}>{H.escape(x["title"])}</b>'+(f'<div class="sub">{H.escape(sub)}</div>' if sub else '')+'</div></div>'
 
 CSS='''@font-face{font-family:MONT;font-weight:700;src:url(fonts/montserrat_700.woff2)}
 *{box-sizing:border-box;margin:0;padding:0}body{width:1920px;height:1080px;background:#fff;color:#111;font-family:DMS,sans-serif;position:relative;overflow:hidden;-webkit-font-smoothing:antialiased}
@@ -48,7 +51,7 @@ CSS+='''
 .qrs{display:flex;gap:28px;justify-content:center}.qrs .qb{font-size:28px}.qrs .qq{width:200px;height:200px}
 .gt{font-size:46px;font-weight:800;letter-spacing:-1.5px;line-height:1.06;margin-bottom:34px}
 .gc{position:absolute;left:64px;right:64px;top:0;bottom:52px;display:flex;align-items:center;gap:48px}
-.gc .pcv{width:310px;height:310px;border-radius:32px;flex:none}.gc .et{font-size:38px;margin:0;white-space:nowrap}.gc .ew{font-size:28px}.gc .pl2{width:68px;height:68px}.gc .plat{font-size:23px;white-space:nowrap;gap:10px}.gc .plat svg{width:36px;height:36px}.gc .pls{gap:18px}.gc .pcr{min-width:0}
+.gc .pcv{width:310px;height:310px;border-radius:32px;flex:none}.gc .et{font-size:38px;margin:0;line-height:1.12;text-wrap:balance}.gc .ew{font-size:28px}.gc .pl2{width:68px;height:68px}.gc .plat{font-size:23px;white-space:nowrap;gap:10px}.gc .plat svg{width:36px;height:36px}.gc .pls{gap:18px}.gc .pcr{min-width:0}
 .gc .sub{font-size:34px;font-weight:500;opacity:.7;margin-top:2px}.gc .rw{font-size:54px}.gc .rows{gap:36px}.gc .pl{font-size:36px;min-width:200px;text-align:center}
 .dots{position:absolute;left:56px;bottom:30px;display:flex;gap:8px}.dots i{width:40px;height:5px;border-radius:3px;background:#d3d3d0}.dots i.on{background:#111}
 .strm{background:#000;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:20px;color:#fff;font-size:34px;opacity:1}

@@ -120,7 +120,7 @@ def week_program(sunday, kotva=None):
             r = row(g, o.weekday(), g, o.hour * 60 + o.minute)
             r["_parts"].append((pos, tpl.format(t=hm(o)) if tpl else (f"Od {hm(o)}" if timed else ""), canc, o))
         else:
-            oneoffs.append((title, o, timed, end))
+            oneoffs.append((title.split(" – setkání")[0], o, timed, end, canc))
     # Kotva a Modlitby (na webu nejsou)
     if kotva if kotva is not None else is_kotva(sunday):
         r = row("Kotva", 1, "Kotva", -1); r["_parts"].append((0, "Od 17:30", None, None))
@@ -130,14 +130,13 @@ def week_program(sunday, kotva=None):
         parts = sorted(r["_parts"], key=lambda p: p[0])
         canc = [p for p in parts if p[2]]
         if canc and len(canc) == len(parts):
-            reasons = {p[2] for p in parts}
-            rs = reasons.pop() if len(reasons) == 1 else "Nekoná se"
-            r["lines"] = ["Nekoná se" if rs.lower() == "nekoná se" else f"Nekoná se – {rs[0].lower() + rs[1:]}"]
-            r["_cancelled"] = rs
+            r["lines"] = ["Není"]; r["_cancelled"] = "nekoná se"
         else:
-            r["lines"] = SUB.get(r["title"], []) + [l for p in parts for l in ([p[1] + " – nekoná se"] if p[2] else p[1].split("\n")) if l]
+            r["lines"] = SUB.get(r["title"], []) + [l for p in parts for l in ([p[1] + " – není"] if p[2] else p[1].split("\n")) if l]
     # jednorázové akce: ke skupině, kam patří, jinak samostatný řádek
-    for title, o, timed, end in oneoffs:
+    for title, o, timed, end, canc in oneoffs:
+        if canc:
+            row(title, o.weekday(), title, o.hour * 60 + o.minute)["lines"] = ["Není"]; continue
         g = next((grp for kws, grp in GROUPS if any(k in title.lower() for k in kws)), None)
         when = fmt_d(o.date(), end) + (f" od {hm(o)}" if timed and end == o.date() else "")
         if g:
@@ -158,6 +157,10 @@ def skupinky(rows):
         if "skupink" in r["title"].lower() or any("skupink" in x.lower() for x in r["lines"]):
             r["day"], r["title"], r["lines"] = "Individuálně", "Biblické skupinky", []
     return rows
+
+def zruseno(r):
+    """Zrušený program: název se přeškrtne a pod ním je „Není“."""
+    return any(re.match(r"(není|nekoná se)\b", l, re.I) for l in r.get("lines") or [])
 
 def paginate(rows, per=3):
     import math
@@ -280,7 +283,7 @@ def build(sunday, rows, akce, ending, imgs=None):
     for pi, page in enumerate(paginate(rows)):
         items = '<div class="pgrid fit">' + "".join(
             E(f'<span class="pday{" sm" if len(r["day"]) > 8 else ""}">{H.escape(r["day"])}</span>', i * 2, "left", "pdc")
-            + E(f'<div class="ptitle">{H.escape(r["title"])}</div>' + (f'<div class="plines">{"<br>".join(nb(y) for x in r["lines"] for y in x.split(" · "))}</div>' if r["lines"] else ""), i * 2 + 1, "up", "ptc")
+            + E(f'<div class="ptitle{" zr" if zruseno(r) else ""}">{H.escape(r["title"])}</div>' + (f'<div class="plines">{"<br>".join(nb(y) for x in r["lines"] for y in x.split(" · "))}</div>' if r["lines"] else ""), i * 2 + 1, "up", "ptc")
             for i, r in enumerate(page)) + "</div>"
         scenes.append(("prog", f"program_{pi+1}", items, 9 if len(page) < 3 else 10))
     if akce:
@@ -335,6 +338,7 @@ body.cd .scene:not([data-kind="welcome"]) .poster{{max-height:1060px}}
 .phead{{display:flex;align-items:center;gap:36px;white-space:nowrap}}
 .pday{{font-size:58px;font-weight:800;color:#000;background:#fff;border-radius:999px;padding:8px 36px 10px}} .pday.sm{{font-size:38px;padding:17px 30px 19px}}
 .ptitle{{font-size:138px;font-weight:800;letter-spacing:-3px;line-height:1.08}}
+.zr{{text-decoration:line-through;text-decoration-thickness:.07em}}
 .plines{{font-size:70px;font-weight:500;line-height:1.2;margin-top:6px;white-space:nowrap}}
 .arow{{display:flex;align-items:center;gap:36px;margin:24px 0;white-space:nowrap}}
 .ad{{font-size:58px;font-weight:800;color:#000;background:#fff;border-radius:999px;padding:7px 32px 10px}}
